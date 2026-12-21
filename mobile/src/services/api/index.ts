@@ -1,5 +1,13 @@
-export { apiClient, normalizeApiError } from './client';
+export { apiClient, normalizeApiError, toFormErrors } from './client';
+export type { FormErrors } from './client';
+export type * from './types';
 export { API_BASE_URL } from './config';
-export type { ApiResponse, ApiError } from './types';
 export { fetchHealth } from './healthService';
 export type { HealthStatus } from './healthService';
+export { authService } from './authService';
+export {
+  clearSession,
+  refreshSession,
+  setSessionEndedListener,
+  startSession,
+} from './session';

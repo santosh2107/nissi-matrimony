@@ -12,8 +12,8 @@ Redis, Docker Compose. See `docs/architecture.md` for the full picture and
 ## Sprint boundary — read this before adding anything
 
 Work follows the SRS sprint plan, one sprint at a time. `docs/sprint-tracker.md`
-shows the current sprint and the client decisions each one needs. Sprint 1
-(foundation) has **no auth, no profile model, no matching, no chat**. Do not add
+shows the current sprint and the client decisions each one needs. Up to Sprint 2
+(authentication) there is **no profile model, no matching, no chat**. Do not add
 business-domain code "while you're in there", and do not begin a sprint until
 the owner has approved the previous one.
 
@@ -45,6 +45,9 @@ the owner has approved the previous one.
   (`NotFoundException`, `ValidationException`, etc.) — they're converted to
   the envelope automatically by the handlers registered in `main.py`. Don't
   catch-and-reformat errors inside endpoint functions.
+- Protect endpoints with `CurrentUser` or `require_roles(...)` from
+  `app/modules/auth/dependencies.py`. Import each module's models in
+  `alembic/env.py`.
 - All config comes from `app/core/config.py` (`get_settings()`), sourced from
   env vars / `.env`. Never hardcode a URL, secret, or business rule constant.
 - New domain models register on `app/db/base.py`'s `Base`; then
@@ -70,6 +73,8 @@ the owner has approved the previous one.
   domain) — screens never call `axios` directly.
 - `API_BASE_URL` comes from `.env` via `react-native-dotenv` (`@env` module),
   never hardcoded.
+- Session state comes from `useAuth()` (`src/store/`); forms submit through
+  `useSubmit()`. Tokens are never stored outside `refreshTokenStore`.
 - New screens register in `src/navigation/`.
 
 ## Admin-web conventions (`admin-web/`)
@@ -78,9 +83,8 @@ the owner has approved the previous one.
   CSS custom properties in `src/index.css`.
 - Pages live under `src/layouts/DashboardLayout`'s `<Outlet />`; sidebar nav
   items live in `src/layouts/Sidebar.tsx`.
-- Every portal page goes inside `ProtectedRoute` in `src/App.tsx`. Until staff
-  sign-in exists (Sprint 2), `VITE_DEV_AUTH_BYPASS=true` opens it on the dev
-  server only.
+- Every portal page goes inside `ProtectedRoute` in `src/App.tsx`. Never put a
+  token in browser storage.
 - API calls go through `src/services/api/`, mirroring the mobile pattern.
 
 ## Running things locally

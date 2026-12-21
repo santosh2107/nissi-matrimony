@@ -1,84 +1,64 @@
-import React, { useCallback, useEffect, useState } from 'react';
-import {
-  ScreenContainer,
-  AppText,
-  Card,
-  ErrorState,
-  LoadingState,
-} from '../components';
+import React from 'react';
+import { Alert, StyleSheet } from 'react-native';
+import { AppButton, AppText, Card, ScreenContainer } from '../components';
+import { useSubmit } from '../hooks/useSubmit';
+import { useAuth } from '../store/AuthContext';
 import { colors, spacing } from '../theme';
-import { fetchHealth, normalizeApiError, HealthStatus } from '../services/api';
-
-type LoadState =
-  | { status: 'loading' }
-  | { status: 'success'; health: HealthStatus }
-  | { status: 'error'; message: string };
 
 export function ProfileScreen() {
-  const [state, setState] = useState<LoadState>({ status: 'loading' });
-  const [attempt, setAttempt] = useState(0);
+  const { state, signOut, deleteAccount } = useAuth();
+  const { submit, isSubmitting, errors } = useSubmit();
+  const user = state.status === 'signedIn' ? state.user : null;
 
-  useEffect(() => {
-    let isCurrent = true;
-
-    fetchHealth()
-      .then(response => {
-        if (!isCurrent) {
-          return;
-        }
-        if (response.success && response.data) {
-          setState({ status: 'success', health: response.data });
-        } else {
-          setState({
-            status: 'error',
-            message: response.error?.message ?? 'Unknown error',
-          });
-        }
-      })
-      .catch(error => {
-        if (isCurrent) {
-          setState({ status: 'error', message: normalizeApiError(error).message });
-        }
-      });
-
-    return () => {
-      isCurrent = false;
-    };
-  }, [attempt]);
-
-  const retry = useCallback(() => {
-    setState({ status: 'loading' });
-    setAttempt(previous => previous + 1);
-  }, []);
+  const confirmDeletion = () =>
+    Alert.alert(
+      'Delete your account?',
+      'This cannot be undone. You will be signed out on every device and cannot sign in to this account again.',
+      [
+        { text: 'Keep account', style: 'cancel' },
+        {
+          text: 'Delete account',
+          style: 'destructive',
+          onPress: () => submit(deleteAccount),
+        },
+      ],
+    );
 
   return (
-    <ScreenContainer>
+    <ScreenContainer style={styles.container}>
       <AppText variant="displayMd">Profile</AppText>
-      <Card style={{ marginTop: spacing.lg }}>
-        <AppText variant="subheading">Backend connectivity</AppText>
-        {state.status === 'loading' && (
-          <LoadingState message="Checking backend health…" />
-        )}
-        {state.status === 'success' && (
-          <AppText
-            variant="body"
-            color={
-              state.health.database === 'up' && state.health.cache === 'up'
-                ? colors.success
-                : colors.warning
-            }
-            style={{ marginTop: spacing.xs }}>
-            Database: {state.health.database} · Cache: {state.health.cache}
-          </AppText>
-        )}
-        {state.status === 'error' && (
-          <ErrorState
-            title="Unable to reach backend"
-            message={state.message}
-            onRetry={retry}
-          />
-        )}
+      <Card>
+        <AppText variant="caption" color={colors.textSecondary}>
+          Signed in as
+        </AppText>
+        <AppText variant="subheading">{user?.phone ?? user?.email}</AppText>
       </Card>
+      <AppButton
+        label="Sign out"
+        disabled={isSubmitting}
+        onPress={() => submit(() => signOut())}
+      />
+      <AppButton
+        label="Sign out on all devices"
+        variant="outline"
+        disabled={isSubmitting}
+        onPress={() => submit(() => signOut(true))}
+      />
+      <AppButton
+        label="Delete account"
+        variant="outline"
+        disabled={isSubmitting}
+        onPress={confirmDeletion}
+      />
+      {!!errors.message && (
+        <AppText color={colors.error}>{errors.message}</AppText>
+      )}
     </ScreenContainer>
   );
 }
+
+const styles = StyleSheet.create({
+  container: {
+    gap: spacing.md,
+  },
+});

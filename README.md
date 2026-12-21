@@ -4,10 +4,9 @@ A matrimonial matchmaking platform (Shaadi.com-style) built as a modular
 monolith: FastAPI backend, React Native (TypeScript, Android-first) mobile
 app, React + TypeScript admin panel, PostgreSQL, Redis, Docker Compose.
 
-The project is at **Sprint 1 — Foundation**: scaffolding, configuration, the
-design system, navigation shells, and tooling only. No matchmaking, auth, or
-chat business logic exists yet — see the
-[sprint tracker](docs/sprint-tracker.md).
+The project is at **Sprint 2 — Authentication**: members can register and sign
+in, and staff can sign in to the admin panel. Profiles, matchmaking and chat do
+not exist yet — see the [sprint tracker](docs/sprint-tracker.md).
 
 ## Repository layout
 
@@ -60,6 +59,19 @@ alembic upgrade head
 ruff check .
 pytest                               # recreates <database>_test; never touches the dev database
 uvicorn app.main:app --reload --reload-dir app
+```
+
+#### Development codes and staff accounts
+
+With `SMS_PROVIDER=console` and `EMAIL_PROVIDER=console`, one-time codes are not
+sent; look for `[DEV MESSAGE]` in the backend log. Staging and production refuse
+to start with these providers.
+
+Create a staff account for the admin panel (it asks for a password):
+
+```bash
+docker compose run --rm backend python -m app.modules.auth.create_staff you@example.com super_admin
+# without Docker, from backend/: python -m app.modules.auth.create_staff ...
 ```
 
 ### 2. Admin panel (Vite dev server)

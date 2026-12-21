@@ -68,7 +68,7 @@ def db_session(test_database: None) -> Iterator[Session]:
 @pytest.fixture
 def client(db_session: Session) -> Iterator[TestClient]:
     """API client sharing `db_session`, so requests see the test's own data."""
-    from app.cache.redis import get_redis_pool
+    from app.cache.redis import get_redis_pool, get_sync_redis
     from app.db.session import get_db
     from app.main import app
 
@@ -76,6 +76,7 @@ def client(db_session: Session) -> Iterator[TestClient]:
     # Pooled async Redis connections belong to one event loop, and each client
     # runs its own, so every test starts with a fresh pool.
     get_redis_pool.cache_clear()
+    get_sync_redis().flushdb()  # Rate limits; this is the test-only database.
     with TestClient(app) as test_client:
         yield test_client
     app.dependency_overrides.clear()

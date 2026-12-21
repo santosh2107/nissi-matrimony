@@ -1,0 +1,109 @@
+import uuid
+from datetime import date, datetime
+from enum import StrEnum
+
+from sqlalchemy import CheckConstraint, DateTime, ForeignKey, Index, String, text
+from sqlalchemy.orm import Mapped, mapped_column, relationship
+
+from app.db.base import Base, utc_now
+
+
+class UserStatus(StrEnum):
+    ACTIVE = "active"
+    SUSPENDED = "suspended"
+    DELETION_REQUESTED = "deletion_requested"
+
+
+class Gender(StrEnum):
+    MALE = "male"
+    FEMALE = "female"
+
+
+class ProfileCreator(StrEnum):
+    """Who manages the account on behalf of the person seeking a match."""
+
+    SELF = "self"
+    PARENT = "parent"
+    SIBLING = "sibling"
+    RELATIVE = "relative"
+    GUARDIAN = "guardian"
+
+
+class RoleName(StrEnum):
+    MEMBER = "member"
+    SUPER_ADMIN = "super_admin"
+    VERIFICATION_STAFF = "verification_staff"
+    SUPPORT_STAFF = "support_staff"
+    FINANCE_STAFF = "finance_staff"
+
+
+STAFF_ROLES = frozenset(RoleName) - {RoleName.MEMBER}
+
+
+class Role(Base):
+    """Reference data, seeded by migration."""
+
+    __tablename__ = "roles"
+
+    name: Mapped[str] = mapped_column(String(32), primary_key=True)
+
+
+class UserRole(Base):
+    __tablename__ = "user_roles"
+
+    user_id: Mapped[uuid.UUID] = mapped_column(
+        ForeignKey("users.id", ondelete="CASCADE"), primary_key=True
+    )
+    role_name: Mapped[str] = mapped_column(ForeignKey("roles.name"), primary_key=True)
+
+
+def _unique_unless_deleted(column: str) -> Index:
+    """A deleted account keeps its row until erasure but releases its identifiers."""
+    return Index(
+        f"uq_users_{column}",
+        column,
+        unique=True,
+        postgresql_where=text(f"status <> '{UserStatus.DELETION_REQUESTED}'"),
+    )
+
+
+class User(Base):
+    """An account. An identifier is stored only after its owner has proven control of it."""
+
+    __tablename__ = "users"
+    __table_args__ = (
+        CheckConstraint("phone IS NOT NULL OR email IS NOT NULL", name="has_identifier"),
+        CheckConstraint("email = lower(email)", name="email_lowercase"),
+        CheckConstraint(
+            "status IN ('active', 'suspended', 'deletion_requested')", name="status_valid"
+        ),
+        _unique_unless_deleted("phone"),
+        _unique_unless_deleted("email"),
+        _unique_unless_deleted("google_subject"),
+    )
+
+    id: Mapped[uuid.UUID] = mapped_column(primary_key=True, default=uuid.uuid4)
+    phone: Mapped[str | None] = mapped_column(String(16))
+    email: Mapped[str | None] = mapped_column(String(254))
+    google_subject: Mapped[str | None] = mapped_column(String(255))
+    password_hash: Mapped[str | None] = mapped_column(String(255))
+    status: Mapped[str] = mapped_column(String(24), default=UserStatus.ACTIVE)
+
+    # Details of the person seeking a match; empty for staff accounts.
+    date_of_birth: Mapped[date | None]
+    gender: Mapped[str | None] = mapped_column(String(16))
+    profile_created_by: Mapped[str | None] = mapped_column(String(16))
+
+    deletion_requested_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utc_now)
+    updated_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True), default=utc_now, onupdate=utc_now
+    )
+
+    role_links: Mapped[list[UserRole]] = relationship(
+        cascade="all, delete-orphan", lazy="selectin"
+    )
+
+    @property
+    def roles(self) -> set[RoleName]:
+        return {RoleName(link.role_name) for link in self.role_links}

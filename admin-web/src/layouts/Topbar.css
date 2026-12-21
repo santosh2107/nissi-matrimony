@@ -28,6 +28,17 @@
   font-size: 14px;
 }
 
+.topbar__sign-out {
+  padding: 8px 12px;
+  font: inherit;
+  font-size: 14px;
+  color: var(--color-primary);
+  background: transparent;
+  border: 1px solid var(--color-border);
+  border-radius: 8px;
+  cursor: pointer;
+}
+
 @media (max-width: 900px) {
   .topbar__menu-button {
     display: block;

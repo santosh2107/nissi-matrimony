@@ -1,3 +1,5 @@
+from datetime import UTC, datetime
+
 from sqlalchemy import MetaData
 from sqlalchemy.orm import DeclarativeBase
 
@@ -11,8 +13,11 @@ NAMING_CONVENTION = {
 }
 
 
+def utc_now() -> datetime:
+    return datetime.now(UTC)
+
+
 class Base(DeclarativeBase):
-    """Declarative base for all ORM models. Domain models register here
-    starting with the sprint that introduces them (none yet)."""
+    """Declarative base for all ORM models."""
 
     metadata = MetaData(naming_convention=NAMING_CONVENTION)

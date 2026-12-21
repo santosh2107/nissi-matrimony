@@ -5,9 +5,10 @@ from sqlalchemy import engine_from_config, pool
 from alembic import context
 from app.core.config import get_settings
 from app.db.base import Base
+from app.modules.auth import models as auth_models  # noqa: F401
+from app.modules.users import models as users_models  # noqa: F401
 
-# Import domain models here as they are added, so Base.metadata picks them up
-# for autogenerate, e.g.: from app.modules.auth.models import User  # noqa: F401
+# Import every module's models here, so Base.metadata has them for autogenerate.
 
 config = context.config
 config.set_main_option("sqlalchemy.url", get_settings().database_url.replace("%", "%%"))

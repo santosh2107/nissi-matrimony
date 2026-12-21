@@ -48,8 +48,10 @@ app/
 │   └── session.py     # engine, SessionLocal, get_db()
 ├── cache/
 │   └── redis.py       # Redis connection pool, get_redis()
+├── modules/
+│   ├── auth/          # OTP, passwords, Google, sessions, role guards, SMS/email adapters
+│   └── users/         # accounts, roles, deletion requests
 └── (future) modules/
-    ├── auth/           # not yet implemented
     ├── profiles/       # not yet implemented
     ├── matching/       # not yet implemented
     ├── chat/           # not yet implemented
@@ -87,7 +89,9 @@ exception handlers do the conversion centrally.
 src/
 ├── theme/        colors.ts, typography.ts, spacing.ts — single source of truth
 ├── components/   AppText, AppButton, AppTextInput, Card, ScreenContainer, Avatar,
-│                 LoadingState, ErrorState, EmptyState
+│                 LoadingState, ErrorState, EmptyState, FormScreen, ChoiceChips, Checkbox
+├── store/        AuthContext: session state for the whole app
+├── hooks/        useSubmit: one request at a time, with form errors
 ├── navigation/    RootNavigator (NavigationContainer) → BottomTabNavigator
 ├── screens/      HomeScreen, DiscoverScreen, InterestsScreen, ChatScreen, ProfileScreen
 └── services/api/ apiClient (axios), config.ts (.env-driven base URL), *Service.ts per domain
@@ -102,9 +106,9 @@ with no business logic.
 ```
 src/
 ├── theme/        mirrors mobile's tokens, backed by CSS custom properties in index.css
-├── auth/         ProtectedRoute + session check (dev-only bypass until Sprint 2)
+├── auth/         StaffAuthProvider, useStaffAuth, ProtectedRoute
 ├── layouts/      DashboardLayout (+ Sidebar, Topbar) — the shell every page renders inside
-├── pages/        Dashboard (live backend health widget), ComingSoon (placeholder routes), Login (placeholder)
+├── pages/        Dashboard (live backend health widget), ComingSoon (placeholder routes), Login
 └── services/api/ same apiClient/error-normalization pattern as mobile
 ```
 
@@ -113,7 +117,6 @@ shared `ComingSoon` placeholder until their sprints land.
 
 ## Future-sprint domain boundaries (not yet implemented)
 
-- **auth** — registration, login, session/JWT handling
 - **profiles** — matrimonial profile CRUD, partner preferences
 - **matching** — discovery feed, smart matchmaking
 - **interests** — sent/received interest requests

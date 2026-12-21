@@ -31,6 +31,31 @@ class UnauthorizedException(AppException):
     code = "UNAUTHORIZED"
 
 
+class ForbiddenException(AppException):
+    status_code = 403
+    code = "FORBIDDEN"
+
+    def __init__(self, message: str, code: str | None = None) -> None:
+        super().__init__(message)
+        if code is not None:
+            self.code = code
+
+
+class ConflictException(AppException):
+    status_code = 409
+    code = "CONFLICT"
+
+
+class RateLimitException(AppException):
+    status_code = 429
+    code = "RATE_LIMITED"
+
+    def __init__(self, retry_after: int) -> None:
+        super().__init__(
+            "Too many attempts. Please try again later", details={"retry_after": retry_after}
+        )
+
+
 class ServiceUnavailableException(AppException):
     status_code = 503
     code = "SERVICE_UNAVAILABLE"

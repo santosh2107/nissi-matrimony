@@ -1,6 +1,6 @@
 # Sprint 1 — Project Foundation
 
-**Status:** Built, awaiting owner approval
+**Status:** Approved
 **Scope:** SRS Sprint 1. The first pass is recorded in
 [sprint-00-foundation.md](sprint-00-foundation.md); this page covers the
 requirements that pass left open.

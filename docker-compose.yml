@@ -39,6 +39,10 @@ services:
       CORS_ALLOW_ORIGINS: ${CORS_ALLOW_ORIGINS}
       DATABASE_URL: ${DATABASE_URL}
       REDIS_URL: ${REDIS_URL}
+      JWT_SECRET: ${JWT_SECRET}
+      SMS_PROVIDER: ${SMS_PROVIDER}
+      EMAIL_PROVIDER: ${EMAIL_PROVIDER}
+      GOOGLE_CLIENT_ID: ${GOOGLE_CLIENT_ID}
     depends_on:
       postgres:
         condition: service_healthy
@@ -58,7 +62,6 @@ services:
       - "${ADMIN_WEB_PORT}:5173"
     environment:
       VITE_API_BASE_URL: ${VITE_API_BASE_URL}
-      VITE_DEV_AUTH_BYPASS: ${VITE_DEV_AUTH_BYPASS:-}
     depends_on:
       - backend
 

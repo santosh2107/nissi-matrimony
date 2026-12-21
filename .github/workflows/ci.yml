@@ -29,6 +29,7 @@ jobs:
       DATABASE_URL: postgresql+psycopg://nissi:nissi@localhost:5432/nissi_matrimonial
       REDIS_URL: redis://localhost:6379/0
       API_V1_PREFIX: /api/v1
+      JWT_SECRET: local-only-ci-secret-0123456789abcdef
       CORS_ALLOW_ORIGINS: http://localhost:5173
     defaults:
       run:

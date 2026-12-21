@@ -11,6 +11,9 @@ def make_settings(**overrides: str) -> Settings:
         "CORS_ALLOW_ORIGINS": "https://admin.example.com",
         "DATABASE_URL": "postgresql+psycopg://u:p@db/app",
         "REDIS_URL": "redis://cache:6379/0",
+        "JWT_SECRET": "x" * 40,
+        "EMAIL_PROVIDER": "smtp",
+        "SMS_PROVIDER": "disabled",
     }
     return Settings(_env_file=None, **(values | overrides))
 
@@ -26,6 +29,10 @@ def test_valid_production_settings_are_accepted() -> None:
         {"CORS_ALLOW_ORIGINS": ""},
         {"CORS_ALLOW_ORIGINS": "*"},
         {"APP_ENV": "prod"},
+        {"JWT_SECRET": "too-short"},
+        {"JWT_SECRET": "local-only-example-secret-change-me-0123456789"},
+        {"SMS_PROVIDER": "console"},
+        {"EMAIL_PROVIDER": "console"},
     ],
 )
 def test_unsafe_or_unknown_environment_is_rejected(overrides: dict[str, str]) -> None:

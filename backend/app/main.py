@@ -74,7 +74,10 @@ def register_exception_handlers(app: FastAPI) -> None:
         return JSONResponse(
             status_code=422,
             content=error_response(
-                "VALIDATION_ERROR", "Request validation failed", exc.errors()
+                "VALIDATION_ERROR",
+                "Request validation failed",
+                # Leave out the submitted input: it can hold a password.
+                [{key: error[key] for key in ("type", "loc", "msg")} for error in exc.errors()],
             ),
         )
 

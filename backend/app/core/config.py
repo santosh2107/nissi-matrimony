@@ -1,8 +1,11 @@
 from functools import lru_cache
 from typing import Literal, Self
 
-from pydantic import Field, model_validator
+from pydantic import Field, SecretStr, model_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
+
+# Marks the example secret in .env.example, which must never reach a deployment.
+EXAMPLE_SECRET_PREFIX = "local-only-"
 
 
 class Settings(BaseSettings):
@@ -29,20 +32,77 @@ class Settings(BaseSettings):
     database_url: str = Field(alias="DATABASE_URL")
     redis_url: str = Field(alias="REDIS_URL")
 
+    # Signs access tokens and keys the hashes of OTPs and login identifiers.
+    jwt_secret: SecretStr = Field(alias="JWT_SECRET", min_length=32)
+    access_token_ttl_seconds: int = Field(default=900, alias="ACCESS_TOKEN_TTL_SECONDS")
+    refresh_token_ttl_days: int = Field(default=30, alias="REFRESH_TOKEN_TTL_DAYS")
+    refresh_reuse_grace_seconds: int = Field(default=10, alias="REFRESH_REUSE_GRACE_SECONDS")
+    staff_session_ttl_hours: int = Field(default=12, alias="STAFF_SESSION_TTL_HOURS")
+
+    otp_ttl_seconds: int = Field(default=300, alias="OTP_TTL_SECONDS")
+    otp_max_attempts: int = Field(default=5, alias="OTP_MAX_ATTEMPTS")
+    otp_max_sends: int = Field(default=4, alias="OTP_MAX_SENDS")
+    otp_resend_cooldown_seconds: int = Field(default=30, alias="OTP_RESEND_COOLDOWN_SECONDS")
+    otp_sends_per_identifier_per_hour: int = Field(
+        default=8, alias="OTP_SENDS_PER_IDENTIFIER_PER_HOUR"
+    )
+    # Generous, because many Indian mobile users share one carrier address.
+    otp_sends_per_ip_per_hour: int = Field(default=60, alias="OTP_SENDS_PER_IP_PER_HOUR")
+    otp_verifications_per_ip_per_hour: int = Field(
+        default=200, alias="OTP_VERIFICATIONS_PER_IP_PER_HOUR"
+    )
+
+    login_max_failures: int = Field(default=5, alias="LOGIN_MAX_FAILURES")
+    login_max_failures_all_addresses: int = Field(
+        default=20, alias="LOGIN_MAX_FAILURES_ALL_ADDRESSES"
+    )
+    login_lockout_seconds: int = Field(default=900, alias="LOGIN_LOCKOUT_SECONDS")
+
+    # Business rules; client decisions are recorded in docs/sprint-tracker.md.
+    min_age_male: int = Field(default=21, alias="MIN_AGE_MALE")
+    min_age_female: int = Field(default=18, alias="MIN_AGE_FEMALE")
+    default_phone_region: str = Field(default="IN", alias="DEFAULT_PHONE_REGION")
+    terms_version: str = Field(default="draft-1", alias="TERMS_VERSION")
+    privacy_version: str = Field(default="draft-1", alias="PRIVACY_VERSION")
+
+    # "console" is a development mock that prints codes to the server log.
+    # "disabled" turns phone sign-in off until a real SMS provider is chosen.
+    sms_provider: Literal["console", "disabled"] = Field(
+        default="console", alias="SMS_PROVIDER"
+    )
+    email_provider: Literal["console", "smtp"] = Field(default="console", alias="EMAIL_PROVIDER")
+    email_from: str = Field(default="no-reply@localhost", alias="EMAIL_FROM")
+    smtp_host: str = Field(default="", alias="SMTP_HOST")
+    smtp_port: int = Field(default=587, alias="SMTP_PORT")
+    smtp_username: str = Field(default="", alias="SMTP_USERNAME")
+    smtp_password: SecretStr = Field(default=SecretStr(""), alias="SMTP_PASSWORD")
+    google_client_id: str = Field(default="", alias="GOOGLE_CLIENT_ID")
+
     @property
     def cors_allow_origins(self) -> list[str]:
         origins = self.cors_allow_origins_csv.split(",")
         return [origin.strip() for origin in origins if origin.strip()]
 
+    @property
+    def is_deployed(self) -> bool:
+        return self.environment in ("staging", "production")
+
     @model_validator(mode="after")
     def reject_unsafe_deployment(self) -> Self:
         """Fail at startup rather than run a deployed environment with local defaults."""
-        if self.environment in ("staging", "production"):
+        if self.is_deployed:
             if self.debug:
                 raise ValueError("APP_DEBUG must be false in staging and production")
             if not self.cors_allow_origins or "*" in self.cors_allow_origins:
                 raise ValueError(
                     "CORS_ALLOW_ORIGINS must list explicit origins in staging and production"
+                )
+            if self.jwt_secret.get_secret_value().startswith(EXAMPLE_SECRET_PREFIX):
+                raise ValueError("JWT_SECRET must not be the example value")
+            if "console" in (self.sms_provider, self.email_provider):
+                raise ValueError(
+                    "SMS_PROVIDER and EMAIL_PROVIDER must be real providers in staging and "
+                    "production; console is a development mock"
                 )
         return self
 
