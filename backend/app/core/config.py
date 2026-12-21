@@ -1,6 +1,7 @@
 from functools import lru_cache
+from typing import Literal, Self
 
-from pydantic import Field
+from pydantic import Field, model_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 
@@ -14,7 +15,9 @@ class Settings(BaseSettings):
     model_config = SettingsConfigDict(env_file=".env", extra="ignore")
 
     app_name: str = Field(default="Nissi Matrimonial API", alias="APP_NAME")
-    environment: str = Field(default="local", alias="APP_ENV")
+    environment: Literal["local", "test", "staging", "production"] = Field(
+        default="local", alias="APP_ENV"
+    )
     debug: bool = Field(default=False, alias="APP_DEBUG")
     log_level: str = Field(default="INFO", alias="LOG_LEVEL")
 
@@ -30,6 +33,18 @@ class Settings(BaseSettings):
     def cors_allow_origins(self) -> list[str]:
         origins = self.cors_allow_origins_csv.split(",")
         return [origin.strip() for origin in origins if origin.strip()]
+
+    @model_validator(mode="after")
+    def reject_unsafe_deployment(self) -> Self:
+        """Fail at startup rather than run a deployed environment with local defaults."""
+        if self.environment in ("staging", "production"):
+            if self.debug:
+                raise ValueError("APP_DEBUG must be false in staging and production")
+            if not self.cors_allow_origins or "*" in self.cors_allow_origins:
+                raise ValueError(
+                    "CORS_ALLOW_ORIGINS must list explicit origins in staging and production"
+                )
+        return self
 
 
 @lru_cache

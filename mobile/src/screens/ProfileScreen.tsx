@@ -1,5 +1,11 @@
-import React, { useEffect, useState } from 'react';
-import { ScreenContainer, AppText, Card } from '../components';
+import React, { useCallback, useEffect, useState } from 'react';
+import {
+  ScreenContainer,
+  AppText,
+  Card,
+  ErrorState,
+  LoadingState,
+} from '../components';
 import { colors, spacing } from '../theme';
 import { fetchHealth, normalizeApiError, HealthStatus } from '../services/api';
 
@@ -10,13 +16,14 @@ type LoadState =
 
 export function ProfileScreen() {
   const [state, setState] = useState<LoadState>({ status: 'loading' });
+  const [attempt, setAttempt] = useState(0);
 
   useEffect(() => {
-    let isMounted = true;
+    let isCurrent = true;
 
     fetchHealth()
       .then(response => {
-        if (!isMounted) {
+        if (!isCurrent) {
           return;
         }
         if (response.success && response.data) {
@@ -29,14 +36,19 @@ export function ProfileScreen() {
         }
       })
       .catch(error => {
-        if (isMounted) {
+        if (isCurrent) {
           setState({ status: 'error', message: normalizeApiError(error).message });
         }
       });
 
     return () => {
-      isMounted = false;
+      isCurrent = false;
     };
+  }, [attempt]);
+
+  const retry = useCallback(() => {
+    setState({ status: 'loading' });
+    setAttempt(previous => previous + 1);
   }, []);
 
   return (
@@ -45,25 +57,26 @@ export function ProfileScreen() {
       <Card style={{ marginTop: spacing.lg }}>
         <AppText variant="subheading">Backend connectivity</AppText>
         {state.status === 'loading' && (
-          <AppText variant="body" style={{ marginTop: spacing.xs }}>
-            Checking backend health…
-          </AppText>
+          <LoadingState message="Checking backend health…" />
         )}
         {state.status === 'success' && (
           <AppText
             variant="body"
-            color={colors.success}
+            color={
+              state.health.database === 'up' && state.health.cache === 'up'
+                ? colors.success
+                : colors.warning
+            }
             style={{ marginTop: spacing.xs }}>
             Database: {state.health.database} · Cache: {state.health.cache}
           </AppText>
         )}
         {state.status === 'error' && (
-          <AppText
-            variant="body"
-            color={colors.error}
-            style={{ marginTop: spacing.xs }}>
-            Unable to reach backend: {state.message}
-          </AppText>
+          <ErrorState
+            title="Unable to reach backend"
+            message={state.message}
+            onRetry={retry}
+          />
         )}
       </Card>
     </ScreenContainer>

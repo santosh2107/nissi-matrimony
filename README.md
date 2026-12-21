@@ -4,10 +4,10 @@ A matrimonial matchmaking platform (Shaadi.com-style) built as a modular
 monolith: FastAPI backend, React Native (TypeScript, Android-first) mobile
 app, React + TypeScript admin panel, PostgreSQL, Redis, Docker Compose.
 
-This is **Sprint 0 — Project Foundation**: scaffolding, configuration, the
+The project is at **Sprint 1 — Foundation**: scaffolding, configuration, the
 design system, navigation shells, and tooling only. No matchmaking, auth, or
-chat business logic exists yet — see
-[`docs/sprints/sprint-00-foundation.md`](docs/sprints/sprint-00-foundation.md).
+chat business logic exists yet — see the
+[sprint tracker](docs/sprint-tracker.md).
 
 ## Repository layout
 
@@ -26,7 +26,7 @@ except that the mobile app and admin panel call the backend's API at runtime.
 ## Prerequisites
 
 - Docker + Docker Compose (for the backend, Postgres, Redis)
-- Node.js 20+ and npm (for mobile and admin-web)
+- Node.js 22.12+ and npm (for mobile and admin-web)
 - For Android builds: JDK 17, Android SDK (`ANDROID_HOME` set)
 
 ## Running everything locally
@@ -38,11 +38,29 @@ cp .env.example .env          # adjust ports if 5432/6379/8000/5173 are taken lo
 docker compose up -d postgres redis
 docker compose run --rm backend pytest     # run tests
 docker compose run --rm backend ruff check .   # lint
+docker compose run --rm backend alembic upgrade head   # apply migrations
 docker compose up -d backend
 curl http://localhost:8000/api/v1/health   # should return {"success": true, ...}
+curl http://localhost:8000/api/v1/health/ready   # 503 if Postgres or Redis is down
 ```
 
 API docs (Swagger UI) are served at `http://localhost:8000/docs`.
+
+#### Without Docker
+
+Needs Python 3.12, and Postgres 16 and Redis 7 running locally. Set their URLs in
+`backend/.env` first.
+
+```bash
+cd backend
+cp .env.example .env
+python -m venv .venv                 # then activate it
+pip install -r requirements-dev.txt
+alembic upgrade head
+ruff check .
+pytest                               # recreates <database>_test; never touches the dev database
+uvicorn app.main:app --reload --reload-dir app
+```
 
 ### 2. Admin panel (Vite dev server)
 
@@ -77,6 +95,16 @@ cd android && ./gradlew assembleDebug
 
 The app targets `http://10.0.2.2:8000/api/v1` by default, which reaches the
 host machine's backend from the Android emulator.
+
+On a physical phone over USB, set `API_BASE_URL=http://localhost:8000/api/v1` in
+`mobile/.env` and forward the ports each time the phone is connected:
+
+```bash
+adb reverse tcp:8081 tcp:8081
+adb reverse tcp:8000 tcp:8000
+```
+
+Restart Metro with `npm start -- --reset-cache` after changing `.env`.
 
 ## Standard API response envelope
 

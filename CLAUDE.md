@@ -11,19 +11,33 @@ Redis, Docker Compose. See `docs/architecture.md` for the full picture and
 
 ## Sprint boundary — read this before adding anything
 
-Sprint 0 (foundation) is scaffolding only: config, the response envelope,
-exception handling, the design system, navigation shells, and tooling. There
-is **no auth, no profile model, no matching, no chat** yet. Do not add
-business-domain code "while you're in there" — check
-`docs/sprints/sprint-00-foundation.md` for what's in scope for the current
-sprint before adding a new module, table, or screen with real logic.
+Work follows the SRS sprint plan, one sprint at a time. `docs/sprint-tracker.md`
+shows the current sprint and the client decisions each one needs. Sprint 1
+(foundation) has **no auth, no profile model, no matching, no chat**. Do not add
+business-domain code "while you're in there", and do not begin a sprint until
+the owner has approved the previous one.
+
+## Product rules (from the SRS)
+
+- Enforce RBAC, ownership, privacy, blocks and subscription entitlements on the
+  server. Client-side checks (including admin-web's `ProtectedRoute`) are only UX.
+- Never trust client-supplied IDs, roles, prices or payment success. Use
+  transactions, database constraints and idempotency for critical actions.
+- Never hardcode secrets, prices or limits.
+- Development mocks must be explicit and impossible to enable in production.
+- Never log secrets or sensitive member data.
+- Every schema change is an Alembic migration.
+- Screens handle loading, empty, success and error states.
+- Report actual command results. Never claim a check passed that was not run.
 
 ## Backend conventions (`backend/`)
 
 - Everything lives under `app/`. Domain modules (once they exist) get their
   own package, e.g. `app/modules/auth/`, each with its own `models.py`,
-  `schemas.py`, `service.py`, `router.py` — don't scatter domain logic across
-  `core/`.
+  `schemas.py`, `repository.py`, `service.py`, `router.py` — don't scatter domain
+  logic across `core/`.
+- Routers call services, services call repositories. Repositories subclass
+  `BaseRepository` (`app/db/repository.py`) and only flush; the service commits.
 - Every endpoint returns the standard envelope from `app/core/responses.py`
   (`success_response` / `error_response`). Never return a bare dict or model
   directly.
@@ -40,7 +54,9 @@ sprint before adding a new module, table, or screen with real logic.
   into `app/api/v1/router.py`. A breaking change gets a `v2` package, not a
   mutation of `v1`.
 - Lint: `ruff check .` (config in `pyproject.toml`). Tests: `pytest`, run
-  against the real Postgres/Redis from docker-compose, not mocks.
+  against a real Postgres/Redis, not mocks. `tests/conftest.py` recreates a
+  separate `<database>_test` from the migrations on every run; use its `client`
+  and `db_session` fixtures.
 
 ## Mobile conventions (`mobile/`)
 
@@ -48,6 +64,8 @@ sprint before adding a new module, table, or screen with real logic.
   never inline a hex value or raw number in a screen or component.
 - Reusable primitives live in `src/components/`; screens compose them, they
   don't define their own buttons/cards/text styles.
+- Use `AppTextInput` for form fields and `LoadingState` / `ErrorState` /
+  `EmptyState` for screen states.
 - API calls go through `src/services/api/` (`apiClient` + a `*Service.ts` per
   domain) — screens never call `axios` directly.
 - `API_BASE_URL` comes from `.env` via `react-native-dotenv` (`@env` module),
@@ -60,13 +78,16 @@ sprint before adding a new module, table, or screen with real logic.
   CSS custom properties in `src/index.css`.
 - Pages live under `src/layouts/DashboardLayout`'s `<Outlet />`; sidebar nav
   items live in `src/layouts/Sidebar.tsx`.
+- Every portal page goes inside `ProtectedRoute` in `src/App.tsx`. Until staff
+  sign-in exists (Sprint 2), `VITE_DEV_AUTH_BYPASS=true` opens it on the dev
+  server only.
 - API calls go through `src/services/api/`, mirroring the mobile pattern.
 
 ## Running things locally
 
 See the root `README.md` — it has the exact commands for Docker Compose,
-admin-web, and mobile. Backend tests/lint run **inside Docker**, not on the
-host (no local Python assumed).
+admin-web, and mobile. Backend tests/lint run **inside Docker** by default; the
+README also covers running without Docker. Mobile and admin-web need Node 22.12+.
 
 ## Before marking a sprint done
 

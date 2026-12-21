@@ -35,14 +35,16 @@ app/
 │   ├── config.py      # Settings (env-driven), get_settings()
 │   ├── logging.py      # structured logging setup
 │   ├── exceptions.py   # AppException hierarchy
+│   ├── health.py       # Postgres/Redis probes behind both health endpoints
 │   └── responses.py    # standard envelope (success_response/error_response/ApiResponse)
 ├── api/
 │   └── v1/
 │       ├── router.py           # aggregates all v1 sub-routers
 │       └── endpoints/
-│           └── health.py       # GET /api/v1/health
+│           └── health.py       # GET /api/v1/health, /api/v1/health/ready
 ├── db/
-│   ├── base.py        # SQLAlchemy declarative Base
+│   ├── base.py        # SQLAlchemy declarative Base + constraint naming convention
+│   ├── repository.py  # BaseRepository: get/add/delete, flushes but never commits
 │   └── session.py     # engine, SessionLocal, get_db()
 ├── cache/
 │   └── redis.py       # Redis connection pool, get_redis()
@@ -55,8 +57,9 @@ app/
 ```
 
 Each future domain module follows the same internal shape: `models.py`,
-`schemas.py`, `service.py`, `router.py`. The router registers itself on
-`app/api/v1/router.py`.
+`schemas.py`, `repository.py`, `service.py`, `router.py`. Routers call services,
+services call repositories, and the service owns the transaction. The router
+registers itself on `app/api/v1/router.py`.
 
 ## API versioning
 
@@ -83,7 +86,8 @@ exception handlers do the conversion centrally.
 ```
 src/
 ├── theme/        colors.ts, typography.ts, spacing.ts — single source of truth
-├── components/   AppText, AppButton, Card, ScreenContainer, Avatar
+├── components/   AppText, AppButton, AppTextInput, Card, ScreenContainer, Avatar,
+│                 LoadingState, ErrorState, EmptyState
 ├── navigation/    RootNavigator (NavigationContainer) → BottomTabNavigator
 ├── screens/      HomeScreen, DiscoverScreen, InterestsScreen, ChatScreen, ProfileScreen
 └── services/api/ apiClient (axios), config.ts (.env-driven base URL), *Service.ts per domain
@@ -98,8 +102,9 @@ with no business logic.
 ```
 src/
 ├── theme/        mirrors mobile's tokens, backed by CSS custom properties in index.css
+├── auth/         ProtectedRoute + session check (dev-only bypass until Sprint 2)
 ├── layouts/      DashboardLayout (+ Sidebar, Topbar) — the shell every page renders inside
-├── pages/        Dashboard (live backend health widget), ComingSoon (placeholder routes)
+├── pages/        Dashboard (live backend health widget), ComingSoon (placeholder routes), Login (placeholder)
 └── services/api/ same apiClient/error-normalization pattern as mobile
 ```
 
