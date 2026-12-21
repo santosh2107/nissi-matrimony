@@ -1,0 +1,35 @@
+.topbar {
+  height: 56px;
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 0 24px;
+  background: var(--color-surface);
+  border-bottom: 1px solid var(--color-border);
+}
+
+.topbar__menu-button {
+  display: none;
+  border: none;
+  background: transparent;
+  font-size: 18px;
+  cursor: pointer;
+  color: var(--color-text-primary);
+}
+
+.topbar__title {
+  font-weight: 600;
+  flex: 1;
+}
+
+.topbar__account {
+  color: var(--color-text-secondary);
+  font-size: 14px;
+}
+
+@media (max-width: 900px) {
+  .topbar__menu-button {
+    display: block;
+  }
+}

@@ -1,0 +1,120 @@
+# Architecture
+
+## Overview
+
+Nissi Matrimonial is a **modular monolith**: one backend process, organized
+into domain modules, rather than microservices. This keeps Sprint-0-scale
+development simple while leaving a clean seam to extract a service later if a
+domain (e.g. chat) ever needs to scale independently.
+
+```
+┌─────────────┐     ┌─────────────┐
+│ Mobile (RN) │     │ Admin (Vite)│
+└──────┬──────┘     └──────┬──────┘
+       │   HTTPS /api/v1   │
+       └─────────┬─────────┘
+                  ▼
+         ┌──────────────────┐
+         │   FastAPI backend │
+         │  (modular monolith)│
+         └────────┬──────────┘
+                   │
+        ┌──────────┴──────────┐
+        ▼                     ▼
+  ┌───────────┐        ┌───────────┐
+  │ PostgreSQL│        │   Redis   │
+  └───────────┘        └───────────┘
+```
+
+## Backend module layout (`backend/app/`)
+
+```
+app/
+├── main.py            # app factory: CORS, middleware, exception handlers, router mount
+├── core/
+│   ├── config.py      # Settings (env-driven), get_settings()
+│   ├── logging.py      # structured logging setup
+│   ├── exceptions.py   # AppException hierarchy
+│   └── responses.py    # standard envelope (success_response/error_response/ApiResponse)
+├── api/
+│   └── v1/
+│       ├── router.py           # aggregates all v1 sub-routers
+│       └── endpoints/
+│           └── health.py       # GET /api/v1/health
+├── db/
+│   ├── base.py        # SQLAlchemy declarative Base
+│   └── session.py     # engine, SessionLocal, get_db()
+├── cache/
+│   └── redis.py       # Redis connection pool, get_redis()
+└── (future) modules/
+    ├── auth/           # not yet implemented
+    ├── profiles/       # not yet implemented
+    ├── matching/       # not yet implemented
+    ├── chat/           # not yet implemented
+    └── payments/       # not yet implemented
+```
+
+Each future domain module follows the same internal shape: `models.py`,
+`schemas.py`, `service.py`, `router.py`. The router registers itself on
+`app/api/v1/router.py`.
+
+## API versioning
+
+All routes are mounted under `API_V1_PREFIX` (default `/api/v1`). A breaking
+change to a domain's contract gets a new `app/api/v2/` package and its own
+router — `v1` is never mutated in place once clients depend on it.
+
+## Standard response envelope
+
+Every endpoint — success or failure — returns the same shape:
+
+```json
+{ "success": true,  "data": { ... }, "error": null,  "meta": null }
+{ "success": false, "data": null,    "error": { "code": "NOT_FOUND", "message": "...", "details": null }, "meta": null }
+```
+
+Handlers never build this by hand: success paths return
+`success_response(data=...)`, failure paths raise an `AppException` subclass
+(or let FastAPI's validation/HTTP errors happen) — `main.py`'s registered
+exception handlers do the conversion centrally.
+
+## Mobile layer layout (`mobile/src/`)
+
+```
+src/
+├── theme/        colors.ts, typography.ts, spacing.ts — single source of truth
+├── components/   AppText, AppButton, Card, ScreenContainer, Avatar
+├── navigation/    RootNavigator (NavigationContainer) → BottomTabNavigator
+├── screens/      HomeScreen, DiscoverScreen, InterestsScreen, ChatScreen, ProfileScreen
+└── services/api/ apiClient (axios), config.ts (.env-driven base URL), *Service.ts per domain
+```
+
+The bottom tab bar (`Home`, `Discover`, `Interests`, `Chat`, `Profile`) is the
+app's only navigation surface this sprint; each screen is a themed placeholder
+with no business logic.
+
+## Admin layout (`admin-web/src/`)
+
+```
+src/
+├── theme/        mirrors mobile's tokens, backed by CSS custom properties in index.css
+├── layouts/      DashboardLayout (+ Sidebar, Topbar) — the shell every page renders inside
+├── pages/        Dashboard (live backend health widget), ComingSoon (placeholder routes)
+└── services/api/ same apiClient/error-normalization pattern as mobile
+```
+
+Sidebar links (Profiles, Verification, Subscriptions, Settings) route to a
+shared `ComingSoon` placeholder until their sprints land.
+
+## Future-sprint domain boundaries (not yet implemented)
+
+- **auth** — registration, login, session/JWT handling
+- **profiles** — matrimonial profile CRUD, partner preferences
+- **matching** — discovery feed, smart matchmaking
+- **interests** — sent/received interest requests
+- **chat** — real-time messaging
+- **verification** — profile verification workflow
+- **payments** — subscriptions, billing
+
+Each will land as its own backend module plus the corresponding mobile
+screens/admin pages, per `docs/sprints/`.

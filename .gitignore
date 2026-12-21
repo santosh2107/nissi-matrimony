@@ -1,0 +1,11 @@
+# Root-level environment files (per-app .env files are ignored in their own folders)
+.env
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Editors
+.vscode/*
+!.vscode/extensions.json
+.idea

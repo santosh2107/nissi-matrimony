@@ -1,0 +1,25 @@
+.dashboard__subtitle {
+  color: var(--color-text-secondary);
+  margin: 8px 0 24px;
+}
+
+.dashboard__card {
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: 12px;
+  padding: 20px;
+  max-width: 480px;
+}
+
+.dashboard__status {
+  margin: 8px 0 0;
+  font-weight: 500;
+}
+
+.dashboard__status--ok {
+  color: var(--color-success);
+}
+
+.dashboard__status--error {
+  color: var(--color-error);
+}
