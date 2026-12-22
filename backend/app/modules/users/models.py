@@ -80,6 +80,8 @@ class User(Base):
         _unique_unless_deleted("phone"),
         _unique_unless_deleted("email"),
         _unique_unless_deleted("google_subject"),
+        # Discovery filters members by gender and age.
+        Index("ix_users_gender_date_of_birth", "gender", "date_of_birth"),
     )
 
     id: Mapped[uuid.UUID] = mapped_column(primary_key=True, default=uuid.uuid4)
@@ -95,14 +97,14 @@ class User(Base):
     profile_created_by: Mapped[str | None] = mapped_column(String(16))
 
     deletion_requested_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    # Set when the member signs in or refreshes a session; never shown exactly.
+    last_active_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), index=True)
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utc_now)
     updated_at: Mapped[datetime] = mapped_column(
         DateTime(timezone=True), default=utc_now, onupdate=utc_now
     )
 
-    role_links: Mapped[list[UserRole]] = relationship(
-        cascade="all, delete-orphan", lazy="selectin"
-    )
+    role_links: Mapped[list[UserRole]] = relationship(cascade="all, delete-orphan", lazy="selectin")
 
     @property
     def roles(self) -> set[RoleName]:

@@ -47,6 +47,14 @@ code). This page covers what the generated reference does not.
 | POST | `/profiles/me/submit` | Submit for approval. 422 with `details.missing` if required fields are empty |
 | GET, PATCH | `/profiles/me/preferences` | Partner preferences |
 | GET, PATCH | `/profiles/me/privacy` | Who sees photos, contact details and income; `hide_profile` |
+| GET | `/discovery/profiles` | Search. Filters, `sort` and `page`/`page_size` are query parameters; list filters repeat the key (`religions=A&religions=B`). Page 1 is kept in recent searches |
+| GET | `/discovery/new` | Profiles approved in the last `DISCOVERY_NEW_PROFILE_DAYS` days, newest first |
+| GET | `/discovery/nearby` | Profiles in the member's state and country, their city first. `meta.near` is `null` when the member has not given a state |
+| GET, DELETE | `/discovery/history` | The member's recent searches; DELETE clears them |
+| GET | `/profiles/{id}` | Another member's profile by its internal ID. 404 if it does not exist or the member may not see it |
+| POST | `/profiles/{id}/view` | Record that the member opened the profile; counted once a day |
+| GET, POST | `/saved-searches` | List or create named searches (`name`, `filters`) |
+| PUT, DELETE | `/saved-searches/{id}` | Rename or change, or delete, one of the member's saved searches |
 | POST | `/profiles/me/photos` | Upload a photo (multipart field `file`: JPEG, PNG or WebP) |
 | PUT | `/profiles/me/photos/order` | Reorder photos: `photo_ids` lists every photo once |
 | POST | `/profiles/me/photos/{id}/primary` | Make a photo the main one |
@@ -59,6 +67,27 @@ code). This page covers what the generated reference does not.
 Profile endpoints require the member role; `/admin/profiles` requires
 `super_admin` or `verification_staff`. A member's profile is always found from
 the signed-in account: no endpoint takes another member's profile ID.
+
+### Discovery
+
+Search results are cards, not whole profiles: name, age, height, marital
+status, religion, mother tongue, place, qualification, occupation, main photo
+(if shown to all members), `active_recently` and `is_new`. `meta` has `page`,
+`page_size` and `total`. Results never include the member's own profile, or
+profiles that are not approved, hidden, or of suspended or deleted accounts.
+With `DISCOVERY_OPPOSITE_GENDER_ONLY`, only the other gender is listed.
+
+- `sort`: `newest` (default), `recently_active`, `age_ascending`,
+  `age_descending`.
+- `page_size` is limited to `DISCOVERY_MAX_PAGE_SIZE`; `meta.page_size` shows
+  the size used.
+- `profile_id` finds one profile by its full ID, such as `NM100004`, in any case;
+  the letters may be left out.
+- `income_ranges` only matches members who show their income to all members.
+- Unknown filters, and ranges whose upper value is below the lower, return
+  422.
+- A member may keep `SAVED_SEARCHES_MAX` saved searches (422 beyond that);
+  names are unique per member, ignoring case (409).
 
 ### Photo links
 

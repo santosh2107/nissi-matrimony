@@ -78,9 +78,7 @@ class AuthService:
         # Hash even when unused: skipping it would reveal an existing account by timing.
         password_hash = security.hash_password(request.password) if request.password else None
         registration = {
-            **request.model_dump(
-                mode="json", include=set(RegistrationDetails.model_fields)
-            ),
+            **request.model_dump(mode="json", include=set(RegistrationDetails.model_fields)),
             "password_hash": password_hash,
         }
         challenge = self._create_challenge(
@@ -224,9 +222,7 @@ class AuthService:
         ):
             raise InvalidOtpException()
 
-        matches = hmac.compare_digest(
-            challenge.code_hash, self._hash_code(challenge.id, code)
-        )
+        matches = hmac.compare_digest(challenge.code_hash, self._hash_code(challenge.id, code))
         if not matches or not challenge.deliverable:
             challenge.attempts += 1
             self.db.commit()
@@ -395,6 +391,10 @@ class AuthService:
         return self._issue_tokens(user, session)
 
     def _issue_tokens(self, user: User, session: UserSession) -> TokenPairRead:
+        now = utc_now()
+        interval = timedelta(minutes=get_settings().last_active_interval_minutes)
+        if user.last_active_at is None or now - user.last_active_at >= interval:
+            user.last_active_at = now
         refresh_token = security.generate_refresh_token()
         self.db.add(
             RefreshToken(

@@ -1,10 +1,17 @@
 import React from 'react';
-import { Image, StyleSheet, View } from 'react-native';
-import { AppButton, AppText, Card, FormScreen } from '../../components';
+import { Image, StyleSheet } from 'react-native';
+import {
+  AppButton,
+  AppText,
+  Card,
+  FormScreen,
+  InfoRow,
+  InfoSection,
+} from '../../components';
 import { useSubmit } from '../../hooks/useSubmit';
 import { mediaUrl, profileService } from '../../services/api';
 import { useProfile } from '../../store/ProfileContext';
-import { colors, radius, spacing } from '../../theme';
+import { colors, radius } from '../../theme';
 import {
   DIETS,
   FAMILY_TYPES,
@@ -18,8 +25,6 @@ import {
 } from './options';
 import { formErrorOf, StepProps, useStep } from './StepLayout';
 
-type Row = [string, string | number | null | undefined];
-
 export function PreviewScreen(props: StepProps<'Preview'>) {
   const { profile, proceed } = useStep(props);
   const { setProfile } = useProfile();
@@ -28,7 +33,7 @@ export function PreviewScreen(props: StepProps<'Preview'>) {
   const missing = profile.missing_for_submission;
   const primary = profile.photos.find(photo => photo.is_primary);
 
-  const sections: { title: string; rows: Row[] }[] = [
+  const sections: { title: string; rows: InfoRow[] }[] = [
     {
       title: 'Basic details',
       rows: [
@@ -104,22 +109,7 @@ export function PreviewScreen(props: StepProps<'Preview'>) {
         </Card>
       )}
       {sections.map(section => (
-        <Card key={section.title} style={styles.section}>
-          <AppText variant="subheading">{section.title}</AppText>
-          {section.rows
-            .filter(
-              ([, value]) =>
-                value !== null && value !== undefined && value !== '',
-            )
-            .map(([label, value]) => (
-              <View key={label} style={styles.row}>
-                <AppText variant="caption" color={colors.textSecondary}>
-                  {label}
-                </AppText>
-                <AppText style={styles.value}>{String(value)}</AppText>
-              </View>
-            ))}
-        </Card>
+        <InfoSection key={section.title} {...section} />
       ))}
       {canSubmit && missing.length > 0 && (
         <Card>
@@ -153,17 +143,5 @@ const styles = StyleSheet.create({
     width: '100%',
     borderRadius: radius.lg,
     backgroundColor: colors.disabledBackground,
-  },
-  section: {
-    gap: spacing.sm,
-  },
-  row: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    gap: spacing.md,
-  },
-  value: {
-    flexShrink: 1,
-    textAlign: 'right',
   },
 });

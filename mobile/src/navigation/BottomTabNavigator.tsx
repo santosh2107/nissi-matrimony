@@ -4,7 +4,7 @@ import { createBottomTabNavigator } from '@react-navigation/bottom-tabs';
 import { colors, typography } from '../theme';
 import { AppText } from '../components';
 import { HomeScreen } from '../screens/HomeScreen';
-import { DiscoverScreen } from '../screens/DiscoverScreen';
+import { DiscoverNavigator } from './DiscoverNavigator';
 import { InterestsScreen } from '../screens/InterestsScreen';
 import { ChatScreen } from '../screens/ChatScreen';
 import { ProfileNavigator } from './ProfileNavigator';
@@ -57,9 +57,10 @@ export function BottomTabNavigator() {
             color={color}
           />
         ),
-      })}>
+      })}
+    >
       <Tab.Screen name="Home" component={HomeScreen} />
-      <Tab.Screen name="Discover" component={DiscoverScreen} />
+      <Tab.Screen name="Discover" component={DiscoverNavigator} />
       <Tab.Screen name="Interests" component={InterestsScreen} />
       <Tab.Screen name="Chat" component={ChatScreen} />
       <Tab.Screen name="Profile" component={ProfileNavigator} />

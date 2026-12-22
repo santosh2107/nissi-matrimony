@@ -107,6 +107,11 @@ class Profile(Base):
         _choice("status", ProfileStatus),
         _choice("marital_status", MaritalStatus),
         CheckConstraint("height_cm BETWEEN 120 AND 230", name="height_cm_range"),
+        # Discovery: newest first, and places compared without case.
+        Index("ix_profiles_approved_at", "approved_at"),
+        Index(
+            "ix_profiles_place", text("lower(country)"), text("lower(state)"), text("lower(city)")
+        ),
     )
 
     id: Mapped[uuid.UUID] = mapped_column(primary_key=True, default=uuid.uuid4)
@@ -151,9 +156,7 @@ class Profile(Base):
     preferences: Mapped["PartnerPreferences"] = relationship(
         cascade="all, delete-orphan", lazy="selectin"
     )
-    privacy: Mapped["PrivacySettings"] = relationship(
-        cascade="all, delete-orphan", lazy="selectin"
-    )
+    privacy: Mapped["PrivacySettings"] = relationship(cascade="all, delete-orphan", lazy="selectin")
     photos: Mapped[list["ProfilePhoto"]] = relationship(
         cascade="all, delete-orphan", lazy="selectin", order_by="ProfilePhoto.position"
     )
@@ -207,9 +210,7 @@ class LifestyleDetails(Base):
     diet: Mapped[str | None] = mapped_column(String(16))
     smoking: Mapped[str | None] = mapped_column(String(16))
     drinking: Mapped[str | None] = mapped_column(String(16))
-    hobbies: Mapped[list[str]] = mapped_column(
-        ARRAY(String(40)), default=list, server_default="{}"
-    )
+    hobbies: Mapped[list[str]] = mapped_column(ARRAY(String(40)), default=list, server_default="{}")
 
 
 class PartnerPreferences(Base):
@@ -236,9 +237,7 @@ class PartnerPreferences(Base):
     locations: Mapped[list[str]] = mapped_column(
         ARRAY(String(60)), default=list, server_default="{}"
     )
-    diets: Mapped[list[str]] = mapped_column(
-        ARRAY(String(16)), default=list, server_default="{}"
-    )
+    diets: Mapped[list[str]] = mapped_column(ARRAY(String(16)), default=list, server_default="{}")
     about_partner: Mapped[str | None] = mapped_column(Text)
 
 

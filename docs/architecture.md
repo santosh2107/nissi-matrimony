@@ -51,7 +51,8 @@ app/
 ├── modules/
 │   ├── auth/          # OTP, passwords, Google, sessions, role guards, SMS/email adapters
 │   ├── users/         # accounts, roles, deletion requests
-│   └── profiles/      # profile sections, photos, privacy, approval; visibility.py decides who sees what
+│   ├── profiles/      # profile sections, photos, privacy, approval; visibility.py decides who sees what
+│   └── discovery/     # search, new and nearby lists, profile views, saved and recent searches
 └── (future) modules/
     ├── matching/       # not yet implemented
     ├── chat/           # not yet implemented
@@ -91,11 +92,14 @@ src/
 ├── assets/       logo.png: the client's logo, white background made transparent
 ├── components/   AppText, AppButton, AppTextInput, Card, ScreenContainer, Avatar,
 │                 LoadingState, ErrorState, EmptyState, FormScreen, ChoiceChips, Checkbox,
-│                 BrandLogo
-├── store/        AuthContext (session), ProfileContext (the member's own profile)
+│                 BrandLogo, InfoSection, ProfileCardItem
+├── store/        AuthContext (session), ProfileContext (the member's own profile),
+│                 DiscoverContext (the current search, shared by the Discover screens)
 ├── hooks/        useSubmit: one request at a time, with form errors
-├── navigation/    RootNavigator → BottomTabNavigator; the Profile tab is ProfileNavigator
-├── screens/      tab screens; auth/ for sign-in; profile/ for profile setup and editing
+├── navigation/    RootNavigator → BottomTabNavigator; the Profile tab is ProfileNavigator,
+│                  the Discover tab is DiscoverNavigator
+├── screens/      tab screens; auth/ for sign-in; profile/ for profile setup and editing;
+│                 discover/ for results, filters, saved searches and profile detail
 └── services/api/ apiClient (axios), config.ts (.env-driven base URL), *Service.ts per domain
 ```
 
@@ -119,7 +123,7 @@ route to a shared `ComingSoon` placeholder until their sprints land.
 
 ## Future-sprint domain boundaries (not yet implemented)
 
-- **matching** — discovery feed, smart matchmaking
+- **matching** — smart matchmaking (discovery and search are built: Sprint 4)
 - **interests** — sent/received interest requests
 - **chat** — real-time messaging
 - **verification** — profile verification workflow

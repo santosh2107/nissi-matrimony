@@ -24,6 +24,13 @@ export type ProfileStackParamList = {
   Privacy: Step;
 };
 
+export type DiscoverStackParamList = {
+  DiscoverHome: undefined;
+  Filters: undefined;
+  SavedSearches: undefined;
+  ProfileDetail: { id: string; name?: string | null };
+};
+
 export type AuthStackParamList = {
   Welcome: undefined;
   Login: undefined;

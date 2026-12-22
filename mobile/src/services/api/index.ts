@@ -13,3 +13,9 @@ export {
 } from './session';
 export { profileService, mediaUrl } from './profileService';
 export type * from './profileTypes';
+export {
+  activeFilters,
+  discoveryService,
+  RESULTS_PER_PAGE,
+} from './discoveryService';
+export type * from './discoveryTypes';

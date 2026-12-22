@@ -26,7 +26,8 @@ export function ProfileNavigator() {
         headerTintColor: colors.primary,
         headerStyle: { backgroundColor: colors.background },
         contentStyle: { backgroundColor: colors.background },
-      }}>
+      }}
+    >
       <Stack.Screen
         name="ProfileHome"
         component={ProfileScreen}

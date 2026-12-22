@@ -67,9 +67,7 @@ class Settings(BaseSettings):
 
     # "console" is a development mock that prints codes to the server log.
     # "disabled" turns phone sign-in off until a real SMS provider is chosen.
-    sms_provider: Literal["console", "disabled"] = Field(
-        default="console", alias="SMS_PROVIDER"
-    )
+    sms_provider: Literal["console", "disabled"] = Field(default="console", alias="SMS_PROVIDER")
     email_provider: Literal["console", "smtp"] = Field(default="console", alias="EMAIL_PROVIDER")
     email_from: str = Field(default="no-reply@localhost", alias="EMAIL_FROM")
     smtp_host: str = Field(default="", alias="SMTP_HOST")
@@ -95,6 +93,18 @@ class Settings(BaseSettings):
     photo_max_dimension: int = Field(default=1600, alias="PHOTO_MAX_DIMENSION")
     photo_thumbnail_dimension: int = Field(default=400, alias="PHOTO_THUMBNAIL_DIMENSION")
     photo_uploads_per_hour: int = Field(default=30, alias="PHOTO_UPLOADS_PER_HOUR")
+
+    # Discovery (Sprint 4)
+    discovery_opposite_gender_only: bool = Field(
+        default=True, alias="DISCOVERY_OPPOSITE_GENDER_ONLY"
+    )
+    discovery_new_profile_days: int = Field(default=30, alias="DISCOVERY_NEW_PROFILE_DAYS")
+    discovery_active_days: int = Field(default=7, alias="DISCOVERY_ACTIVE_DAYS")
+    discovery_max_page_size: int = Field(default=50, alias="DISCOVERY_MAX_PAGE_SIZE")
+    saved_searches_max: int = Field(default=10, alias="SAVED_SEARCHES_MAX")
+    search_history_max: int = Field(default=20, alias="SEARCH_HISTORY_MAX")
+    # How often signing in or refreshing a session updates "last active".
+    last_active_interval_minutes: int = Field(default=10, alias="LAST_ACTIVE_INTERVAL_MINUTES")
 
     @property
     def cors_allow_origins(self) -> list[str]:

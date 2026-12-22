@@ -471,9 +471,7 @@ def test_role_guard(client, outbox, staff) -> None:
     guarded_client = TestClient(guarded)
 
     member = bearer(register(client, outbox))
-    support_staff = bearer(
-        login(client, identifier=staff.email, path="staff/login").json()["data"]
-    )
+    support_staff = bearer(login(client, identifier=staff.email, path="staff/login").json()["data"])
     assert guarded_client.get("/support").status_code == 401
     assert guarded_client.get("/support", headers=member).status_code == 403
     assert guarded_client.get("/finance", headers=support_staff).status_code == 403
@@ -561,3 +559,21 @@ def test_failed_delivery_never_logs_the_code(monkeypatch, caplog) -> None:
     providers.deliver(EMAIL, "Code", "123456 is your code")
     assert "Message delivery failed" in caplog.text
     assert "123456" not in caplog.text
+
+
+def test_signing_in_and_refreshing_update_last_active(client, outbox, db_session) -> None:
+    tokens = register(client, outbox)
+    user = db_session.scalar(select(User).where(User.email == EMAIL))
+    first = user.last_active_at
+    assert first is not None
+
+    # Within the interval nothing is written; after it, a refresh moves it on.
+    tokens = refresh(client, tokens).json()["data"]
+    db_session.refresh(user)
+    assert user.last_active_at == first
+    interval = timedelta(minutes=get_settings().last_active_interval_minutes)
+    user.last_active_at = first - interval
+    db_session.commit()
+    refresh(client, tokens)
+    db_session.refresh(user)
+    assert user.last_active_at >= first

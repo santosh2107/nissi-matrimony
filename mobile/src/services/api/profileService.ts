@@ -18,7 +18,9 @@ export const profileService = {
     unwrap(await apiClient.get<ApiResponse<Profile>>('/profiles/me')),
 
   update: async (changes: ProfileChanges) =>
-    unwrap(await apiClient.patch<ApiResponse<Profile>>('/profiles/me', changes)),
+    unwrap(
+      await apiClient.patch<ApiResponse<Profile>>('/profiles/me', changes),
+    ),
 
   submit: async () =>
     unwrap(await apiClient.post<ApiResponse<Profile>>('/profiles/me/submit')),
