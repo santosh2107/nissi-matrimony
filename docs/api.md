@@ -18,6 +18,10 @@ code). This page covers what the generated reference does not.
 | `FORBIDDEN` | 403 | Signed in, but the role does not allow this |
 | `ACCOUNT_SUSPENDED` | 403 | Correct credentials for a suspended account |
 | `NOT_FOUND` | 404 | The resource does not exist |
+| `PROFILE_NOT_APPROVED` | 403 | Sending an interest needs the member's own profile approved |
+| `INTEREST_LIMIT_REACHED` | 403 | The member sent `INTEREST_DAILY_LIMIT` interests in the last 24 hours |
+| `REPORT_LIMIT_REACHED` | 403 | The member filed `REPORT_DAILY_LIMIT` reports in the last 24 hours |
+| `NOT_CONNECTED`, `NOT_SHARED` | 403 | Contact details: not connected, or the member shares them with nobody |
 | `CONFLICT` | 409 | An account with this identifier already exists |
 | `REGISTRATION_REQUIRED` | 409 | First Google sign-in: repeat with `registration` |
 | `RATE_LIMITED` | 429 | Too many attempts; `details.retry_after` is in seconds |
@@ -60,6 +64,17 @@ code). This page covers what the generated reference does not.
 | GET | `/matches/{id}/score` | Compatibility with one visible profile, factor by factor. 404 if the member may not see it |
 | POST | `/matches/feedback` | `profile_id` and `action`: `good_match`, `not_interested` or `clear` |
 | GET, PATCH | `/matches/preferences` | Which partner preferences are must-haves (`must_have`) |
+| POST | `/interests` | Send an interest: `profile_id` |
+| GET | `/interests/sent`, `/interests/received?status=&page=&page_size=` | The member's interests in one status (default `pending`), with the other member's card |
+| PATCH | `/interests/{id}` | `action`: `accept` or `reject` (receiver), `withdraw` (sender). 409 unless pending |
+| GET | `/connections` | Connected members, newest first |
+| GET, POST | `/shortlist` | The member's shortlist; POST adds `profile_id` with an optional `note`, or updates the note |
+| PATCH, DELETE | `/shortlist/{profile_id}` | Change the note, or remove (removing twice is fine) |
+| GET | `/blocks` | Members the member blocked: name and profile ID only |
+| POST, DELETE | `/blocks/{profile_id}` | Block or unblock; repeating either changes nothing |
+| POST | `/reports` | Report a profile: `profile_id`, `reason`, optional `details`, `block` |
+| GET | `/profiles/{id}/relationship` | Interest, connection and shortlist state with a profile, whether an interest can be sent and why not |
+| GET | `/profiles/{id}/contact` | Phone and email, for a connection the member shares contact with |
 | POST | `/profiles/me/photos` | Upload a photo (multipart field `file`: JPEG, PNG or WebP) |
 | PUT | `/profiles/me/photos/order` | Reorder photos: `photo_ids` lists every photo once |
 | POST | `/profiles/me/photos/{id}/primary` | Make a photo the main one |
@@ -77,7 +92,7 @@ the signed-in account: no endpoint takes another member's profile ID.
 
 Search results are cards, not whole profiles: name, age, height, marital
 status, religion, mother tongue, place, qualification, occupation, main photo
-(if shown to all members), `active_recently` and `is_new`. `meta` has `page`,
+(if the viewer may see it), `active_recently` and `is_new`. `meta` has `page`,
 `page_size` and `total`. Results never include the member's own profile, or
 profiles that are not approved, hidden, or of suspended or deleted accounts.
 With `DISCOVERY_OPPOSITE_GENDER_ONLY`, only the other gender is listed.
@@ -88,7 +103,8 @@ With `DISCOVERY_OPPOSITE_GENDER_ONLY`, only the other gender is listed.
   the size used.
 - `profile_id` finds one profile by its full ID, such as `NM100004`, in any case;
   the letters may be left out.
-- `income_ranges` only matches members who show their income to all members.
+- `income_ranges` only matches incomes the member may see: shown to all
+  members, or to connections when the two are connected.
 - Unknown filters, and ranges whose upper value is below the lower, return
   422.
 - A member may keep `SAVED_SEARCHES_MAX` saved searches (422 beyond that);
@@ -107,6 +123,23 @@ member's own profile, preferences, privacy or must-haves change. Visibility
 and "Not interested" are checked on every read, so such profiles drop out at
 once. Must-have names are `age`, `height`, `marital_status`, `religion`,
 `mother_tongue`, `location` and `diet`.
+
+### Interests and connections
+
+- An interest is `pending` until the receiver accepts or rejects it or the
+  sender withdraws it; then it never changes. Other members get 404.
+- Sending fails with 409 when an interest between the two is pending, they
+  are connected, or the receiver declined the sender within
+  `INTEREST_RESEND_AFTER_DAYS`. `/relationship` gives the same reason in
+  `interest_blocked_by` before the member tries.
+- Lists leave out members the viewer can no longer see (hidden, blocked,
+  suspended or deleted).
+- A block works both ways, everywhere: search, matches, profiles, photos,
+  lists, interests and contact. Blocking a profile the member cannot see is
+  allowed, so a member who was blocked first can still block or report.
+- Report reasons: `fake_profile`, `inappropriate_content`, `harassment`,
+  `scam`, `already_married`, `other`. A second open report on the same
+  member is 409.
 
 ### Photo links
 

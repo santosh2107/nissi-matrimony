@@ -130,6 +130,16 @@ export function ProfileScreen({ navigation }: Props) {
           <ListItem label="Privacy" onPress={() => open('Privacy')} />
         </Card>
 
+        <AppText variant="overline" color={colors.textSecondary}>
+          SAFETY
+        </AppText>
+        <Card style={styles.list}>
+          <ListItem
+            label="Blocked members"
+            onPress={() => navigation.navigate('BlockedMembers')}
+          />
+        </Card>
+
         <AccountActions />
       </ScrollView>
     </SafeAreaView>

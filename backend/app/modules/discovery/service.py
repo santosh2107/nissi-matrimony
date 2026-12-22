@@ -26,7 +26,6 @@ from app.modules.discovery.schemas import (
 from app.modules.profiles import media
 from app.modules.profiles.media import PhotoVariant
 from app.modules.profiles.models import (
-    Audience,
     EducationDetails,
     LifestyleDetails,
     PrivacySettings,
@@ -37,10 +36,13 @@ from app.modules.profiles.models import (
 from app.modules.profiles.repository import ProfileRepository
 from app.modules.profiles.service import age_on, public_profile_id
 from app.modules.profiles.visibility import (
+    audience_condition,
+    can_view_income,
     can_view_photo,
     can_view_profile,
     discoverable_condition,
     photo_listed_condition,
+    prime_relations,
 )
 from app.modules.users.models import User
 
@@ -89,7 +91,7 @@ class DiscoveryService:
     ) -> tuple[list[Profile], int]:
         if remember and not filters.is_empty():
             self._remember(viewer, filters)
-        conditions = [*self.base_conditions(viewer), *self.filter_conditions(filters)]
+        conditions = [*self.base_conditions(viewer), *self.filter_conditions(viewer, filters)]
         return self._page(conditions, ORDERS[sort], page, page_size)
 
     def new_profiles(self, viewer: User, page: int, page_size: int) -> tuple[list[Profile], int]:
@@ -121,6 +123,10 @@ class DiscoveryService:
         size = self.page_size(page_size)
         return self.profiles.search(conditions, order, (page - 1) * size, size)
 
+    def prepare_cards(self, viewer: User, profiles: list[Profile]) -> None:
+        """Look up how the viewer stands with a page of profiles before making cards."""
+        prime_relations(self.db, viewer.id, [profile.user_id for profile in profiles])
+
     @staticmethod
     def page_size(requested: int) -> int:
         return min(requested, get_settings().discovery_max_page_size)
@@ -131,7 +137,7 @@ class DiscoveryService:
             conditions.append(User.gender != viewer.gender)
         return conditions
 
-    def filter_conditions(self, filters: SearchFilters) -> list[ColumnElement[bool]]:
+    def filter_conditions(self, viewer: User, filters: SearchFilters) -> list[ColumnElement[bool]]:
         today = date.today()
         conditions: list[ColumnElement[bool]] = []
         if filters.profile_id:
@@ -170,15 +176,16 @@ class DiscoveryService:
         if filters.drinking:
             conditions.append(LifestyleDetails.drinking.in_(filters.drinking))
         if filters.income_ranges:
-            # Searching by a hidden income would reveal it, so only shown incomes match.
+            # Searching by a hidden income would reveal it, so only incomes shown to the
+            # viewer match.
             conditions.append(
                 and_(
                     ProfessionalDetails.income_range.in_(filters.income_ranges),
-                    PrivacySettings.income_visibility == Audience.ALL_MEMBERS,
+                    audience_condition(PrivacySettings.income_visibility, viewer),
                 )
             )
         if filters.with_photo:
-            conditions.append(self.profiles.has_listed_photo(photo_listed_condition()))
+            conditions.append(self.profiles.has_listed_photo(photo_listed_condition(viewer)))
         return conditions
 
     def _profile_code(self, code: str) -> ColumnElement[bool]:
@@ -315,10 +322,7 @@ class DiscoveryService:
     def to_public(self, viewer: User, profile: Profile) -> PublicProfileRead:
         education, profession = profile.education, profile.profession
         family, lifestyle = profile.family, profile.lifestyle
-        shows_income = (
-            profile.user_id == viewer.id
-            or profile.privacy.income_visibility == Audience.ALL_MEMBERS
-        )
+        shows_income = can_view_income(viewer, profile)
         return PublicProfileRead(
             id=profile.id,
             profile_id=public_profile_id(profile),

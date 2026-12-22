@@ -5,7 +5,7 @@ import { colors, typography } from '../theme';
 import { AppText } from '../components';
 import { DiscoverNavigator } from './DiscoverNavigator';
 import { HomeNavigator } from './HomeNavigator';
-import { InterestsScreen } from '../screens/InterestsScreen';
+import { InterestsNavigator } from './InterestsNavigator';
 import { ChatScreen } from '../screens/ChatScreen';
 import { ProfileNavigator } from './ProfileNavigator';
 import { BottomTabParamList } from './types';
@@ -61,7 +61,7 @@ export function BottomTabNavigator() {
     >
       <Tab.Screen name="Home" component={HomeNavigator} />
       <Tab.Screen name="Discover" component={DiscoverNavigator} />
-      <Tab.Screen name="Interests" component={InterestsScreen} />
+      <Tab.Screen name="Interests" component={InterestsNavigator} />
       <Tab.Screen name="Chat" component={ChatScreen} />
       <Tab.Screen name="Profile" component={ProfileNavigator} />
     </Tab.Navigator>

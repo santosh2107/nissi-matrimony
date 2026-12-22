@@ -21,3 +21,5 @@ export {
 export type * from './discoveryTypes';
 export { matchService } from './matchService';
 export type * from './matchTypes';
+export { connectionService } from './connectionService';
+export type * from './connectionTypes';

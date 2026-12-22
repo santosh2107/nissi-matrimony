@@ -30,6 +30,7 @@ saved_router = APIRouter(dependencies=members_only)
 
 
 def _cards(service: DiscoveryService, user, items, total, page: int, page_size: int, **meta):
+    service.prepare_cards(user, items)
     return success_response(
         [service.to_card(user, profile) for profile in items],
         meta={

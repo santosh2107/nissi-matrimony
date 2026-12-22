@@ -11,6 +11,7 @@ import { PhotosScreen } from '../screens/profile/PhotosScreen';
 import { PreferencesScreen } from '../screens/profile/PreferencesScreen';
 import { PreviewScreen } from '../screens/profile/PreviewScreen';
 import { PrivacyScreen } from '../screens/profile/PrivacyScreen';
+import { BlockedMembersScreen } from '../screens/connections/BlockedMembersScreen';
 import { colors } from '../theme';
 import { ProfileStackParamList } from './types';
 
@@ -43,6 +44,7 @@ export function ProfileNavigator() {
       <Stack.Screen name="Preferences" component={PreferencesScreen} />
       <Stack.Screen name="Preview" component={PreviewScreen} />
       <Stack.Screen name="Privacy" component={PrivacyScreen} />
+      <Stack.Screen name="BlockedMembers" component={BlockedMembersScreen} />
     </Stack.Navigator>
   );
 }

@@ -143,6 +143,16 @@ class Settings(BaseSettings):
     # Daily matches change at midnight in this offset from UTC (India: 330).
     match_day_utc_offset_minutes: int = Field(default=330, alias="MATCH_DAY_UTC_OFFSET_MINUTES")
 
+    # --- Interests and connections ---
+    # Interests a member may send in any 24 hours; 0 means no limit. Plans (Sprint 9)
+    # will give paying members their own limit.
+    interest_daily_limit: int = Field(default=10, ge=0, alias="INTEREST_DAILY_LIMIT")
+    # After an interest is declined, the sender waits this long to send another.
+    interest_resend_after_days: int = Field(default=30, ge=0, alias="INTEREST_RESEND_AFTER_DAYS")
+    shortlist_max: int = Field(default=200, ge=1, alias="SHORTLIST_MAX")
+    # Reports a member may file in any 24 hours, against misuse of reporting.
+    report_daily_limit: int = Field(default=10, ge=1, alias="REPORT_DAILY_LIMIT")
+
     @property
     def match_default_must_have(self) -> list[str]:
         return [

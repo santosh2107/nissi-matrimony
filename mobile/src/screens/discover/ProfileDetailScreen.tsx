@@ -1,4 +1,5 @@
 import React, { useCallback, useEffect, useState } from 'react';
+import { useNavigation } from '@react-navigation/native';
 import {
   Image,
   ScrollView,
@@ -16,6 +17,7 @@ import {
 } from '../../components';
 import { ProfileDetailParams } from '../../navigation/types';
 import { CompatibilitySection } from '../matches/CompatibilitySection';
+import { ProfileActions } from '../connections/ProfileActions';
 import {
   discoveryService,
   mediaUrl,
@@ -89,6 +91,7 @@ export function ProfileDetailScreen({ route }: Props) {
 }
 
 function ProfileView({ profile }: { profile: PublicProfile }) {
+  const navigation = useNavigation();
   const { width } = useWindowDimensions();
   const photoWidth = width - spacing.lg * 2;
   const sections: { title: string; rows: InfoRow[] }[] = [
@@ -182,13 +185,18 @@ function ProfileView({ profile }: { profile: PublicProfile }) {
           <AppText>{profile.about_me}</AppText>
         </Card>
       )}
+      <ProfileActions
+        profileId={profile.id}
+        name={profile.full_name ?? profile.profile_id}
+        onBlocked={() => navigation.goBack()}
+      />
       <CompatibilitySection profileId={profile.id} />
       {sections.map(section => (
         <InfoSection key={section.title} {...section} />
       ))}
       <AppText variant="caption" color={colors.textSecondary}>
-        Contact details are shared only between connected members. Sending
-        interest comes in a later update.
+        Contact details are shared only between connected members, and only if
+        the member allows it in their privacy settings.
       </AppText>
     </ScrollView>
   );

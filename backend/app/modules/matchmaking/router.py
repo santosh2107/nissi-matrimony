@@ -38,6 +38,7 @@ def recommended(
     """The member's matches, best first. Rebuilt when stale or after their details change."""
     service = MatchService(db, redis)
     items, total = service.recommended(user, query.page, query.page_size, query.only_new)
+    service.discovery.prepare_cards(user, [profile for profile, _ in items])
     return success_response(
         [service.to_card(user, profile, row) for profile, row in items],
         meta={
@@ -53,6 +54,7 @@ def daily(user: CurrentUser, db: Db, redis: Cache) -> dict:
     """Today's handful of matches, chosen once a day, avoiding recent repeats."""
     service = MatchService(db, redis)
     items, day = service.daily(user)
+    service.discovery.prepare_cards(user, [profile for profile, _ in items])
     return success_response(
         [service.to_card(user, profile, row) for profile, row in items],
         meta={"day": day.isoformat(), "total": len(items)},

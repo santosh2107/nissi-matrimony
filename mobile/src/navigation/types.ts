@@ -4,7 +4,7 @@ import { OtpChallenge } from '../services/api';
 export type BottomTabParamList = {
   Home: undefined;
   Discover: undefined;
-  Interests: undefined;
+  Interests: NavigatorScreenParams<InterestsStackParamList> | undefined;
   Chat: undefined;
   Profile: NavigatorScreenParams<ProfileStackParamList> | undefined;
 };
@@ -23,9 +23,11 @@ export type ProfileStackParamList = {
   Preferences: Step;
   Preview: Step;
   Privacy: Step;
+  // Same params as the steps, so one navigate call can open any of these screens.
+  BlockedMembers: Step;
 };
 
-/** Another member's profile; opened from Discover and from Home. */
+/** Another member's profile; opened from Home, Discover and Interests. */
 export type ProfileDetailParams = { id: string; name?: string | null };
 
 export type DiscoverStackParamList = {
@@ -38,6 +40,11 @@ export type DiscoverStackParamList = {
 export type HomeStackParamList = {
   Matches: undefined;
   MatchSettings: undefined;
+  ProfileDetail: ProfileDetailParams;
+};
+
+export type InterestsStackParamList = {
+  InterestsHome: undefined;
   ProfileDetail: ProfileDetailParams;
 };
 
