@@ -145,6 +145,16 @@ export function ProfileScreen({ navigation }: Props) {
         </Card>
 
         <AppText variant="overline" color={colors.textSecondary}>
+          NOTIFICATIONS
+        </AppText>
+        <Card style={styles.list}>
+          <ListItem
+            label="Notification settings"
+            onPress={() => navigation.navigate('NotificationSettings')}
+          />
+        </Card>
+
+        <AppText variant="overline" color={colors.textSecondary}>
           SAFETY
         </AppText>
         <Card style={styles.list}>

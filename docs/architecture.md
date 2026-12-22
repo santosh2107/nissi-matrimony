@@ -59,8 +59,11 @@ app/
 │   ├── chat/          # conversations, messages, receipts, attachments; realtime.py (Redis Pub/Sub, presence)
 │   ├── verification/  # identity documents: encrypted storage, staff review, signed links, retention
 │   ├── moderation/    # report categories and queue, warnings, suspension, audit.py, retention.py (daily job)
-│   └── billing/       # plans, orders, payments, invoices, refunds, coupons; entitlements.py decides
-│                      # what a membership allows; providers.py (Razorpay, development mock)
+│   ├── billing/       # plans, orders, payments, invoices, refunds, coupons; entitlements.py decides
+│   │                  # what a membership allows; providers.py (Razorpay, development mock)
+│   ├── notifications/ # notices, preferences, devices, templates, delivery logs; handlers.py turns
+│   │                  # events into notices; jobs.py (delivery worker, expiry reminders); FCM push
+│   └── dashboard/     # the member's counts, read from the other modules' services
 ```
 
 Each future domain module follows the same internal shape: `models.py`,
@@ -152,6 +155,26 @@ plus every valid paid membership; they are separate from roles. Nothing has to
 run for a membership to expire: validity is checked when it is used. Payments
 and invoices are protected by a database trigger; erasing an account only
 clears their link to it.
+
+## Notifications
+
+Modules publish domain events (`core/events.py`) after they commit; they carry
+ids only. `notifications/handlers.py` turns them into notices in its own short
+session, so a failure never touches the request. Each notice has a dedupe key
+unique per member (`interest:<id>`, `payment:<id>`, `views:<day>`), so a
+repeat adds nothing. The wording comes from `notification_templates`, filled
+only with ids and counts.
+
+Pushes and emails are queued as `notification_delivery_logs` in the same
+transaction and sent by a worker (`python -m app.modules.notifications.jobs
+deliver loop`). It locks each log (`SKIP LOCKED`, so several workers can run),
+checks the member's status, choices, blocks and whether the notice was already
+read, then sends. Failures are retried on `NOTIFY_RETRY_MINUTES`, then marked
+failed; FCM tokens that no longer work are deleted. A daily `jobs remind`
+tells members whose paid membership ends within `NOTIFY_EXPIRY_REMINDER_DAYS`;
+the daily matches job tells members their matches are ready.
+`PUSH_PROVIDER=console` is a development mock that staging and production
+refuse.
 
 ## Brand
 

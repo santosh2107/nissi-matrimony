@@ -4,7 +4,8 @@ MATCH_DAY_UTC_OFFSET_MINUTES time zone:
     python -m app.modules.matchmaking.jobs daily
 
 It prepares today's daily matches for members active in the last
-DISCOVERY_ACTIVE_DAYS days, so their first request of the day is quick. Members
+DISCOVERY_ACTIVE_DAYS days, so their first request of the day is quick, and tells each member
+whose matches are ready (once a day). Members
 not covered still get theirs on first request. Running it twice does no harm.
 """
 
@@ -20,6 +21,8 @@ from app.db.base import utc_now
 from app.db.session import SessionLocal
 from app.modules.matchmaking import cache
 from app.modules.matchmaking.service import MatchService
+from app.modules.notifications.models import NotificationKind
+from app.modules.notifications.service import NotificationService
 from app.modules.users.models import RoleName, User, UserRole, UserStatus
 
 logger = logging.getLogger(__name__)
@@ -45,7 +48,12 @@ def prepare_daily() -> tuple[int, int]:
     for member_id in member_ids:
         with SessionLocal() as db:
             try:
-                MatchService(db, get_sync_redis()).daily(db.get(User, member_id))
+                items, today = MatchService(db, get_sync_redis()).daily(db.get(User, member_id))
+                db.commit()
+                if items:
+                    NotificationService(db).notify(
+                        member_id, NotificationKind.NEW_MATCHES, f"matches:{today.isoformat()}"
+                    )
                 done += 1
             except Exception:
                 db.rollback()

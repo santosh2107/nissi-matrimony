@@ -11,7 +11,9 @@ from datetime import datetime, timedelta
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
+from app.core import events
 from app.core.config import get_settings
+from app.core.events import Event, EventName
 from app.core.exceptions import ConflictException, ForbiddenException, NotFoundException
 from app.core.storage import MediaStorage, delete_quietly
 from app.db.base import utc_now
@@ -178,6 +180,14 @@ class VerificationService:
             ip,
         )
         self.db.commit()
+        events.publish(
+            Event(
+                EventName.VERIFICATION_APPROVED,
+                staff.id,
+                request.user_id,
+                {"request_id": request.id},
+            )
+        )
         return request
 
     def reject(
@@ -195,6 +205,14 @@ class VerificationService:
             ip,
         )
         self.db.commit()
+        events.publish(
+            Event(
+                EventName.VERIFICATION_REJECTED,
+                staff.id,
+                request.user_id,
+                {"request_id": request.id},
+            )
+        )
         return request
 
     @staticmethod

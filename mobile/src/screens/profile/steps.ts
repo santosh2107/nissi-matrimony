@@ -8,6 +8,7 @@ export type StepRoute = Exclude<
   | 'Verification'
   | 'Premium'
   | 'PaymentHistory'
+  | 'NotificationSettings'
   | 'Checkout'
 >;
 

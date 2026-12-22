@@ -130,6 +130,13 @@ code). This page covers what the generated reference does not.
 | GET | `/admin/payments/{id}/invoice` | Finance: any invoice |
 | POST | `/admin/payments/{id}/refunds` | Finance: `{amount_paise?, reason, end_subscription}`. Refunds through the provider up to what is left; a full refund ends the membership |
 | POST | `/admin/subscriptions/{id}/cancel` | Finance: end a membership now without a refund, with a reason |
+| GET | `/dashboard` | Member: profile completion and status, recommended and new matches, pending interests received and sent, connections, shortlist, profile views in the last `DASHBOARD_VIEWS_DAYS`, unread messages and notices, membership and verification. Each count comes from the list it summarises |
+| GET | `/notifications?page=&page_size=&unread_only=` | Member: notices, newest first; `meta.unread` counts all unread ones |
+| PATCH | `/notifications/{id}/read` | Member: mark one notice read |
+| POST | `/notifications/read-all` | Member: mark every notice read; returns `marked` |
+| GET, PUT | `/notification-preferences` | Member: every kind with its `in_app`, `push` and `email` choice (or the default); PUT `{preferences: [{kind, in_app?, push?, email?}]}` changes only the channels given |
+| GET, POST | `/devices` | Member: devices registered for pushes; register or refresh `{token, platform}` (`android`, `ios`). The token is never returned. A token signed in on another account moves to it |
+| DELETE | `/devices/{id}` | Member: stop pushes to a device (for example on sign-out) |
 
 Profile endpoints require the member role; `/admin/profiles` and
 `/admin/verification` require `super_admin` or `verification_staff`;
@@ -254,6 +261,24 @@ once. Must-have names are `age`, `height`, `marital_status`, `religion`,
   currency) activates a membership, once per order. A forged signature, a
   failed or pending payment, a wrong amount or a repeated event unlocks
   nothing.
+
+### Dashboard and notifications
+
+- Kinds: `interest_received`, `interest_accepted`, `message_received`,
+  `profile_viewed`, `new_matches`, `verification_approved`,
+  `verification_rejected`, `payment_received`, `subscription_expiring`.
+- A notice has a `title`, `body` and `deep_link` (a path in the app, such as
+  `chat/<conversation id>`, `matches` or `payments`). It never names the
+  member who caused it and never holds message text, contact details or
+  documents. Profile views are anonymous, at most one notice a day.
+- The same happening is told once: a repeated request, event or webhook adds
+  nothing. Messages in one conversation make one notice until it is read.
+- Notices from a member either side has blocked are hidden and never pushed.
+- Defaults: in-app and push on for every kind; email on for the kinds in
+  `NOTIFY_EMAIL_DEFAULT_KINDS` (verification, payment, membership ending).
+- Pushes and emails are sent by a worker and retried on the
+  `NOTIFY_RETRY_MINUTES` schedule; the member's choices and blocks are checked
+  again just before sending.
 
 ### Photo links
 

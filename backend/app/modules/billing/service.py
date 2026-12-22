@@ -17,7 +17,9 @@ from typing import Any
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
+from app.core import events
 from app.core.config import get_settings
+from app.core.events import Event, EventName
 from app.core.exceptions import (
     ConflictException,
     NotFoundException,
@@ -185,6 +187,8 @@ class BillingService:
         self.subscriptions = SubscriptionRepository(db)
         self.invoices = InvoiceRepository(db)
         self.webhooks = WebhookRepository(db)
+        # (member, payment) recorded in this transaction, announced after it commits.
+        self._recorded: list[tuple[uuid.UUID, uuid.UUID]] = []
 
     # --- What members see ---------------------------------------------------------------
 
@@ -367,7 +371,16 @@ class BillingService:
             raise InvalidSignature()
         status, subscription = self._settle(order.id, payment)
         self.db.commit()
+        self._announce_payments()
         return self.purchase_result(order, status, subscription)
+
+    def _announce_payments(self) -> None:
+        """After the commit: tell members about the payments this call recorded."""
+        for user_id, payment_id in self._recorded:
+            events.publish(
+                Event(EventName.PAYMENT_RECEIVED, user_id, user_id, {"payment_id": payment_id})
+            )
+        self._recorded.clear()
 
     def purchase_result(
         self, order: PaymentOrder, status: str, subscription: UserSubscription | None
@@ -478,6 +491,7 @@ class BillingService:
                 ends_at=add_months(start, months),
             )
             self.subscriptions.add(subscription)
+            self._recorded.append((order.user_id, payment.id))
         self.db.flush()
         return subscription
 
@@ -511,6 +525,7 @@ class BillingService:
                 outcome = WebhookOutcome.PROCESSED
         row.outcome = outcome
         self.db.commit()
+        self._announce_payments()
         return outcome
 
 

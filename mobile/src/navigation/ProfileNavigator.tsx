@@ -15,6 +15,7 @@ import { BlockedMembersScreen } from '../screens/connections/BlockedMembersScree
 import { VerificationScreen } from '../screens/profile/VerificationScreen';
 import { CheckoutScreen } from '../screens/premium/CheckoutScreen';
 import { PaymentHistoryScreen } from '../screens/premium/PaymentHistoryScreen';
+import { NotificationSettingsScreen } from '../screens/profile/NotificationSettingsScreen';
 import { PremiumScreen } from '../screens/premium/PremiumScreen';
 import { colors } from '../theme';
 import { ProfileStackParamList } from './types';
@@ -53,6 +54,10 @@ export function ProfileNavigator() {
       <Stack.Screen name="Premium" component={PremiumScreen} />
       <Stack.Screen name="Checkout" component={CheckoutScreen} />
       <Stack.Screen name="PaymentHistory" component={PaymentHistoryScreen} />
+      <Stack.Screen
+        name="NotificationSettings"
+        component={NotificationSettingsScreen}
+      />
     </Stack.Navigator>
   );
 }

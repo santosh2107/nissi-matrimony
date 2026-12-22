@@ -247,6 +247,41 @@ class Settings(BaseSettings):
     # Prices include this tax; invoices show the tax part.
     invoice_tax_percent: int = Field(default=18, ge=0, le=100, alias="INVOICE_TAX_PERCENT")
 
+    # --- Dashboard and notifications (Sprint 10) ---
+    # "console" is a development mock that logs that a push was sent (never its text)
+    # and is refused when deployed; "fcm" sends through Firebase Cloud Messaging;
+    # "disabled" sends no pushes. In-app notices work whatever is chosen.
+    push_provider: Literal["console", "fcm", "disabled"] = Field(
+        default="console", alias="PUSH_PROVIDER"
+    )
+    fcm_project_id: str = Field(default="", alias="FCM_PROJECT_ID")
+    # Path to the Firebase service-account JSON file; keep it out of the repository.
+    fcm_service_account_file: str = Field(default="", alias="FCM_SERVICE_ACCOUNT_FILE")
+    push_timeout_seconds: int = Field(default=10, ge=1, alias="PUSH_TIMEOUT_SECONDS")
+    # Kinds that send an email unless the member turns it off; others start with email off.
+    notify_email_default_kinds_csv: str = Field(
+        default="verification_approved,verification_rejected,payment_received,"
+        "subscription_expiring",
+        alias="NOTIFY_EMAIL_DEFAULT_KINDS",
+    )
+    # Minutes to wait before each retry of a push or email; then it is marked failed.
+    notify_retry_minutes_csv: str = Field(default="1,5,30", alias="NOTIFY_RETRY_MINUTES")
+    notify_delivery_batch: int = Field(default=100, ge=1, alias="NOTIFY_DELIVERY_BATCH")
+    # Members are reminded this many days before a paid plan ends.
+    notify_expiry_reminder_days: int = Field(default=3, ge=1, alias="NOTIFY_EXPIRY_REMINDER_DAYS")
+    notifications_page_max: int = Field(default=50, ge=1, alias="NOTIFICATIONS_PAGE_MAX")
+    devices_per_member_max: int = Field(default=10, ge=1, alias="DEVICES_PER_MEMBER_MAX")
+    # The dashboard counts profile views over this many days.
+    dashboard_views_days: int = Field(default=30, ge=1, alias="DASHBOARD_VIEWS_DAYS")
+
+    @property
+    def notify_email_default_kinds(self) -> list[str]:
+        return _csv(self.notify_email_default_kinds_csv)
+
+    @property
+    def notify_retry_minutes(self) -> list[int]:
+        return [int(item) for item in _csv(self.notify_retry_minutes_csv)]
+
     @property
     def free_plan_features(self) -> list[str]:
         return _csv(self.free_plan_features_csv)
@@ -291,6 +326,12 @@ class Settings(BaseSettings):
             months < 1 for months in self.plan_durations
         ):
             raise ValueError("PLAN_DURATIONS must list whole months, such as 1,3,12")
+        if not self.notify_retry_minutes_csv.replace(",", "").replace(" ", "").isdigit():
+            raise ValueError("NOTIFY_RETRY_MINUTES must list whole minutes, such as 1,5,30")
+        if self.push_provider == "fcm" and not (
+            self.fcm_project_id and self.fcm_service_account_file
+        ):
+            raise ValueError("PUSH_PROVIDER=fcm needs FCM_PROJECT_ID and FCM_SERVICE_ACCOUNT_FILE")
         if self.payment_provider == "razorpay" and not (
             self.razorpay_key_id
             and self.razorpay_key_secret.get_secret_value()
@@ -305,6 +346,11 @@ class Settings(BaseSettings):
                 raise ValueError(
                     "PAYMENT_PROVIDER=mock is a development mock; configure a real provider "
                     "or set it to disabled in staging and production"
+                )
+            if self.push_provider == "console":
+                raise ValueError(
+                    "PUSH_PROVIDER=console is a development mock; configure fcm or set it "
+                    "to disabled in staging and production"
                 )
             if self.debug:
                 raise ValueError("APP_DEBUG must be false in staging and production")

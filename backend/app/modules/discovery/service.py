@@ -5,7 +5,9 @@ from datetime import date, datetime, timedelta
 from sqlalchemy import ColumnElement, and_, func
 from sqlalchemy.orm import Session
 
+from app.core import events
 from app.core.config import get_settings
+from app.core.events import Event, EventName
 from app.core.exceptions import ConflictException, NotFoundException, ValidationException
 from app.db.base import utc_now
 from app.modules.billing import entitlements
@@ -243,6 +245,14 @@ class DiscoveryService:
         if profile.user_id != viewer.id:
             ProfileViewRepository(self.db).record(viewer.id, profile.id, utc_now())
             self.db.commit()
+            events.publish(
+                Event(
+                    EventName.PROFILE_VIEWED,
+                    viewer.id,
+                    profile.user_id,
+                    {"profile_id": profile.id},
+                )
+            )
 
     # --- Saved searches ----------------------------------------------------------------
 

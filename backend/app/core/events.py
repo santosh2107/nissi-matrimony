@@ -1,7 +1,7 @@
 """In-process domain events, published after the change is committed.
 
-Modules publish what happened; others subscribe. Notifications (Sprint 10)
-subscribe here to tell members about interests and connections. A failing
+Modules publish what happened; others subscribe. Notifications
+(`app.modules.notifications.handlers`) subscribe here to tell members. A failing
 handler is logged and never undoes the change that was already committed.
 """
 
@@ -24,6 +24,13 @@ class EventName(StrEnum):
     # A message for a member with no live chat connection: a push may follow.
     MESSAGE_RECEIVED_OFFLINE = "message.received_offline"
     CONVERSATION_REPORTED = "conversation.reported"
+    # The viewer is the actor; notices about views never name them.
+    PROFILE_VIEWED = "profile.viewed"
+    # Staff decisions: the actor is the staff member, the subject the member.
+    VERIFICATION_APPROVED = "verification.approved"
+    VERIFICATION_REJECTED = "verification.rejected"
+    # The member is both actor and subject.
+    PAYMENT_RECEIVED = "payment.received"
 
 
 @dataclass(frozen=True)

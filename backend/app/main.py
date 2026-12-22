@@ -13,6 +13,7 @@ from app.core.config import get_settings
 from app.core.exceptions import AppException
 from app.core.logging import configure_logging
 from app.core.responses import error_response
+from app.modules.notifications import handlers as notification_handlers
 
 configure_logging()
 logger = logging.getLogger(__name__)
@@ -30,6 +31,7 @@ def create_app() -> FastAPI:
         allow_headers=["*"],
     )
 
+    notification_handlers.register()
     register_middleware(app)
     register_exception_handlers(app)
 

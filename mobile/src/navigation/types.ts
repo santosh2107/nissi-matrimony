@@ -28,6 +28,7 @@ export type ProfileStackParamList = {
   Verification: Step;
   Premium: Step;
   PaymentHistory: Step;
+  NotificationSettings: Step;
   Checkout: { planName: string; priceId: string };
 };
 
@@ -43,6 +44,8 @@ export type DiscoverStackParamList = {
 
 export type HomeStackParamList = {
   Matches: undefined;
+  Dashboard: undefined;
+  Notifications: undefined;
   MatchSettings: undefined;
   ProfileDetail: ProfileDetailParams;
 };

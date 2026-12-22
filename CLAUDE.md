@@ -14,7 +14,8 @@ Redis, Docker Compose. See `docs/architecture.md` for the full picture and
 Work follows the SRS sprint plan, one sprint at a time. `docs/sprint-tracker.md`
 shows the current sprint and the client decisions each one needs. Payments arrived
 in Sprint 9; until a real provider is configured, purchases use the `mock`
-provider, which staging and production refuse. Do not add
+provider, which staging and production refuse. Notifications arrived in
+Sprint 10; pushes use the `console` mock until a Firebase project exists. Do not add
 business-domain code "while you're in there", and do not begin a sprint until
 the owner has approved the previous one.
 
@@ -54,6 +55,10 @@ the owner has approved the previous one.
   `eligibility.py` after privacy and consent. Never unlock anything from the
   app's report of a payment: only `billing/service.py` activates a plan, after
   the provider confirms the payment. Payments and invoices cannot be changed.
+- Tell members about something by publishing an `app/core/events.py` event
+  after the commit (ids only) and handling it in
+  `app/modules/notifications/handlers.py`, with a dedupe key. Notices never
+  carry names, message text, contact details or documents.
 - Identity documents are read only through `app/modules/verification/`:
   encrypted at rest, served to verification staff by short-lived signed links,
   never in a member API.

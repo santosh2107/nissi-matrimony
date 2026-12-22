@@ -34,3 +34,8 @@ export { verificationService } from './verificationService';
 export type * from './verificationTypes';
 export { billingService, durationLabel, formatMoney } from './billingService';
 export type * from './billingTypes';
+export {
+  notificationService,
+  NOTIFICATIONS_PER_PAGE,
+} from './notificationService';
+export type * from './notificationTypes';

@@ -4,7 +4,7 @@ A matrimonial matchmaking platform (Shaadi.com-style) built as a modular
 monolith: FastAPI backend, React Native (TypeScript, Android-first) mobile
 app, React + TypeScript admin panel, PostgreSQL, Redis, Docker Compose.
 
-The project is at **Sprint 9 — Subscriptions and payments**: members
+The project is at **Sprint 10 — Dashboard and notifications**: members
 can register, build a profile with photos and submit it, staff approve
 profiles in the admin panel, members search approved profiles and get
 explained, scored matches, send and answer interests, connect, shortlist,
@@ -14,6 +14,9 @@ suspend and reinstate members, and super admins read the audit log. Members
 can buy membership plans (paid features: advanced search filters, more
 interests, a visibility boost, and optionally chat and contact access); finance
 staff configure plans, prices and coupons, see payments and issue refunds.
+Members have a dashboard of their activity and in-app notifications (with
+push and email choices) for interests, messages, views, matches, verification
+and payments.
 Until a Razorpay account is configured, purchases use a development mock that
 takes no money — see the [sprint tracker](docs/sprint-tracker.md).
 

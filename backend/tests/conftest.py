@@ -11,6 +11,7 @@ import os
 import shutil
 import tempfile
 from collections.abc import Iterator
+from contextlib import nullcontext
 from pathlib import Path
 
 import pytest
@@ -59,13 +60,18 @@ def test_database(alembic_config: Config) -> None:
 def db_session(test_database: None) -> Iterator[Session]:
     """A session whose work, including commits, is rolled back after the test."""
     from app.db.session import engine
+    from app.modules.notifications import handlers
 
+    original = handlers.open_session
     with engine.connect() as connection:
         transaction = connection.begin()
         session = Session(bind=connection, join_transaction_mode="create_savepoint")
+        # Event handlers write notices in the test's own transaction.
+        handlers.open_session = lambda: nullcontext(session)
         try:
             yield session
         finally:
+            handlers.open_session = original
             session.close()
             transaction.rollback()
 

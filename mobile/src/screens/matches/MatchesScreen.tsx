@@ -127,6 +127,22 @@ export function MatchesScreen({ navigation }: Props) {
   const header = (
     <View style={styles.header}>
       <AppText color={colors.textSecondary}>Welcome to Nissi Matrimony</AppText>
+      <View style={styles.shortcuts}>
+        <View style={styles.shortcut}>
+          <AppButton
+            label="Dashboard"
+            variant="outline"
+            onPress={() => navigation.navigate('Dashboard')}
+          />
+        </View>
+        <View style={styles.shortcut}>
+          <AppButton
+            label="Notifications"
+            variant="outline"
+            onPress={() => navigation.navigate('Notifications')}
+          />
+        </View>
+      </View>
       <AppText variant="displayMd">Your matches</AppText>
       <AppText variant="caption" color={colors.textSecondary}>
         Suggested from your partner preferences. A match score shows how well
@@ -253,6 +269,13 @@ const styles = StyleSheet.create({
   header: {
     gap: spacing.md,
     marginBottom: spacing.md,
+  },
+  shortcuts: {
+    flexDirection: 'row',
+    gap: spacing.sm,
+  },
+  shortcut: {
+    flex: 1,
   },
   separator: {
     height: spacing.sm,

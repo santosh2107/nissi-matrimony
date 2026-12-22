@@ -1,8 +1,9 @@
 import uuid
 from datetime import datetime
 
-from sqlalchemy import func, select, text
+from sqlalchemy import exists, func, select, text
 from sqlalchemy.dialects.postgresql import insert
+from sqlalchemy.orm import aliased
 
 from app.db.repository import BaseRepository
 from app.modules.billing.models import (
@@ -216,6 +217,27 @@ class SubscriptionRepository(BaseRepository[UserSubscription]):
                 UserSubscription.ends_at > now,
             )
         )
+
+    def memberships_ending(self, now: datetime, until: datetime) -> list[UserSubscription]:
+        """For each member whose paid membership ends between now and `until` and is not
+        continued by another subscription, the one that ends last."""
+        later = aliased(UserSubscription)
+        rows = self.db.scalars(
+            select(UserSubscription)
+            .where(
+                UserSubscription.user_id.is_not(None),
+                UserSubscription.status == SubscriptionStatus.ACTIVE,
+                UserSubscription.ends_at > now,
+                UserSubscription.ends_at <= until,
+                ~exists().where(
+                    later.user_id == UserSubscription.user_id,
+                    later.status == SubscriptionStatus.ACTIVE,
+                    later.ends_at > until,
+                ),
+            )
+            .order_by(UserSubscription.ends_at)
+        )
+        return list({row.user_id: row for row in rows}.values())
 
     def for_payment(self, payment_id: uuid.UUID) -> UserSubscription | None:
         return self.db.scalar(

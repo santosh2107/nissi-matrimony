@@ -5,11 +5,13 @@ from app.modules.auth.router import router as auth_router
 from app.modules.billing import router as billing
 from app.modules.chat import router as chat
 from app.modules.connections import router as connections
+from app.modules.dashboard.router import router as dashboard_router
 from app.modules.discovery.router import profile_router as discovery_profile_router
 from app.modules.discovery.router import router as discovery_router
 from app.modules.discovery.router import saved_router
 from app.modules.matchmaking.router import router as matches_router
 from app.modules.moderation import router as moderation
+from app.modules.notifications import router as notifications
 from app.modules.profiles.router import admin_router as profiles_admin_router
 from app.modules.profiles.router import media_router, privacy_router
 from app.modules.profiles.router import router as profiles_router
@@ -78,3 +80,11 @@ api_router.include_router(
 api_router.include_router(
     billing.admin_subscriptions_router, prefix="/admin/subscriptions", tags=["admin: billing"]
 )
+api_router.include_router(dashboard_router, prefix="/dashboard", tags=["dashboard"])
+api_router.include_router(
+    notifications.notifications_router, prefix="/notifications", tags=["notifications"]
+)
+api_router.include_router(
+    notifications.preferences_router, prefix="/notification-preferences", tags=["notifications"]
+)
+api_router.include_router(notifications.devices_router, prefix="/devices", tags=["notifications"])
