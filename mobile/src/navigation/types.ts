@@ -1,3 +1,4 @@
+import { NavigatorScreenParams } from '@react-navigation/native';
 import { OtpChallenge } from '../services/api';
 
 export type BottomTabParamList = {
@@ -5,7 +6,7 @@ export type BottomTabParamList = {
   Discover: undefined;
   Interests: undefined;
   Chat: undefined;
-  Profile: undefined;
+  Profile: NavigatorScreenParams<ProfileStackParamList> | undefined;
 };
 
 type Step = { wizard?: boolean } | undefined;
@@ -24,11 +25,20 @@ export type ProfileStackParamList = {
   Privacy: Step;
 };
 
+/** Another member's profile; opened from Discover and from Home. */
+export type ProfileDetailParams = { id: string; name?: string | null };
+
 export type DiscoverStackParamList = {
   DiscoverHome: undefined;
   Filters: undefined;
   SavedSearches: undefined;
-  ProfileDetail: { id: string; name?: string | null };
+  ProfileDetail: ProfileDetailParams;
+};
+
+export type HomeStackParamList = {
+  Matches: undefined;
+  MatchSettings: undefined;
+  ProfileDetail: ProfileDetailParams;
 };
 
 export type AuthStackParamList = {

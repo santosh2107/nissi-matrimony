@@ -3,6 +3,7 @@
  */
 
 import React from 'react';
+import { AxiosError } from 'axios';
 import ReactTestRenderer from 'react-test-renderer';
 import { NavigationContainer } from '@react-navigation/native';
 import {
@@ -132,11 +133,12 @@ afterEach(async () => {
 });
 
 test('results load, and a result opens the profile and counts the view', async () => {
-  const get = jest
-    .spyOn(apiClient, 'get')
-    .mockImplementation(async path =>
-      path === '/profiles/p-2' ? { data: { data: DETAIL } } : page([CARD]),
-    );
+  const get = jest.spyOn(apiClient, 'get').mockImplementation(async path => {
+    if (path === '/matches/p-2/score') {
+      throw new AxiosError('Network Error');
+    }
+    return path === '/profiles/p-2' ? { data: { data: DETAIL } } : page([CARD]);
+  });
   const post = jest.spyOn(apiClient, 'post').mockResolvedValue({ data: {} });
   await launch();
 
@@ -154,6 +156,8 @@ test('results load, and a result opens the profile and counts the view', async (
   await act(async () => card.props.onPress());
   expect(screenText()).toContain('I care for people and love music.');
   expect(post).toHaveBeenCalledWith('/profiles/p-2/view');
+  // A missing match score never stops the profile from being read.
+  expect(screenText()).toContain('Could not load your match');
 });
 
 test('searching by profile ID sends only the ID', async () => {

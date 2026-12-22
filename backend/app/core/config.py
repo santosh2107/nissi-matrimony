@@ -5,6 +5,16 @@ from pydantic import Field, SecretStr, model_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 # Marks the example secret in .env.example, which must never reach a deployment.
+# Partner preferences that can be made strict (matchmaking.scoring.MustHave).
+MATCH_MUST_HAVE_CHOICES = (
+    "age",
+    "height",
+    "marital_status",
+    "religion",
+    "mother_tongue",
+    "location",
+    "diet",
+)
 EXAMPLE_SECRET_PREFIX = "local-only-"
 
 
@@ -106,6 +116,39 @@ class Settings(BaseSettings):
     # How often signing in or refreshing a session updates "last active".
     last_active_interval_minutes: int = Field(default=10, alias="LAST_ACTIVE_INTERVAL_MINUTES")
 
+    # Matchmaking (Sprint 5). Weights are relative: a score divides by the weights of
+    # the factors that could be compared, so they need not add up to 100.
+    match_weight_age: int = Field(default=15, ge=0, alias="MATCH_WEIGHT_AGE")
+    match_weight_basics: int = Field(default=10, ge=0, alias="MATCH_WEIGHT_BASICS")
+    match_weight_location: int = Field(default=15, ge=0, alias="MATCH_WEIGHT_LOCATION")
+    match_weight_education: int = Field(default=10, ge=0, alias="MATCH_WEIGHT_EDUCATION")
+    match_weight_profession: int = Field(default=10, ge=0, alias="MATCH_WEIGHT_PROFESSION")
+    match_weight_lifestyle: int = Field(default=15, ge=0, alias="MATCH_WEIGHT_LIFESTYLE")
+    match_weight_hobbies: int = Field(default=10, ge=0, alias="MATCH_WEIGHT_HOBBIES")
+    match_weight_mutual: int = Field(default=15, ge=0, alias="MATCH_WEIGHT_MUTUAL")
+    # Ages this many years outside the preferred range still count half.
+    match_age_tolerance_years: int = Field(default=2, ge=0, alias="MATCH_AGE_TOLERANCE_YEARS")
+    # Preferences that exclude a profile outright, unless the member chooses otherwise.
+    # Comma-separated; see match_default_must_have below.
+    match_default_must_have_csv: str = Field(
+        default="marital_status,religion", alias="MATCH_DEFAULT_MUST_HAVE"
+    )
+    # Also leave out profiles whose own must-haves the member does not meet.
+    match_respect_their_must_have: bool = Field(default=True, alias="MATCH_RESPECT_THEIR_MUST_HAVE")
+    match_candidate_pool: int = Field(default=1000, ge=1, alias="MATCH_CANDIDATE_POOL")
+    match_recommendation_count: int = Field(default=100, ge=1, alias="MATCH_RECOMMENDATION_COUNT")
+    match_refresh_minutes: int = Field(default=60, ge=1, alias="MATCH_REFRESH_MINUTES")
+    match_daily_count: int = Field(default=10, ge=1, alias="MATCH_DAILY_COUNT")
+    match_daily_repeat_days: int = Field(default=14, ge=0, alias="MATCH_DAILY_REPEAT_DAYS")
+    # Daily matches change at midnight in this offset from UTC (India: 330).
+    match_day_utc_offset_minutes: int = Field(default=330, alias="MATCH_DAY_UTC_OFFSET_MINUTES")
+
+    @property
+    def match_default_must_have(self) -> list[str]:
+        return [
+            item.strip() for item in self.match_default_must_have_csv.split(",") if item.strip()
+        ]
+
     @property
     def cors_allow_origins(self) -> list[str]:
         origins = self.cors_allow_origins_csv.split(",")
@@ -118,6 +161,11 @@ class Settings(BaseSettings):
     @model_validator(mode="after")
     def reject_unsafe_deployment(self) -> Self:
         """Fail at startup rather than run a deployed environment with local defaults."""
+        unknown = set(self.match_default_must_have) - set(MATCH_MUST_HAVE_CHOICES)
+        if unknown:
+            raise ValueError(
+                f"MATCH_DEFAULT_MUST_HAVE has unknown entries: {', '.join(sorted(unknown))}"
+            )
         if self.is_deployed:
             if self.debug:
                 raise ValueError("APP_DEBUG must be false in staging and production")

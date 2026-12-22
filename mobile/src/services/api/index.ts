@@ -19,3 +19,5 @@ export {
   RESULTS_PER_PAGE,
 } from './discoveryService';
 export type * from './discoveryTypes';
+export { matchService } from './matchService';
+export type * from './matchTypes';

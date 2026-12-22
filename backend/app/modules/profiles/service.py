@@ -75,7 +75,18 @@ COMPLETION_SECTIONS: list[tuple[int, Callable[[Profile], list[object]]]] = [
 
 # Lists are cleared to empty, never to null.
 LIST_FIELDS = frozenset(
-    {"hobbies", "marital_statuses", "religions", "mother_tongues", "locations", "diets"}
+    {
+        "hobbies",
+        "marital_statuses",
+        "religions",
+        "mother_tongues",
+        "locations",
+        "diets",
+        "educations",
+        "occupations",
+        "smoking",
+        "drinking",
+    }
 )
 
 

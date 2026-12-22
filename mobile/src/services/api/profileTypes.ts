@@ -62,6 +62,11 @@ export interface PartnerPreferences {
   mother_tongues: string[];
   locations: string[];
   diets: Diet[];
+  /** Words to find in a qualification or occupation. */
+  educations: string[];
+  occupations: string[];
+  smoking: Habit[];
+  drinking: Habit[];
   about_partner: string | null;
 }
 

@@ -7,6 +7,7 @@ from app.core.config import get_settings
 from app.db.base import Base
 from app.modules.auth import models as auth_models  # noqa: F401
 from app.modules.discovery import models as discovery_models  # noqa: F401
+from app.modules.matchmaking import models as matchmaking_models  # noqa: F401
 from app.modules.profiles import models as profiles_models  # noqa: F401
 from app.modules.users import models as users_models  # noqa: F401
 

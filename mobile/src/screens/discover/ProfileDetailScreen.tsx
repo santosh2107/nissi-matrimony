@@ -6,7 +6,6 @@ import {
   useWindowDimensions,
   View,
 } from 'react-native';
-import { NativeStackScreenProps } from '@react-navigation/native-stack';
 import {
   AppText,
   Card,
@@ -15,7 +14,8 @@ import {
   InfoSection,
   LoadingState,
 } from '../../components';
-import { DiscoverStackParamList } from '../../navigation/types';
+import { ProfileDetailParams } from '../../navigation/types';
+import { CompatibilitySection } from '../matches/CompatibilitySection';
 import {
   discoveryService,
   mediaUrl,
@@ -34,7 +34,7 @@ import {
   MARITAL_STATUSES,
 } from '../profile/options';
 
-type Props = NativeStackScreenProps<DiscoverStackParamList, 'ProfileDetail'>;
+type Props = { route: { params: ProfileDetailParams } };
 
 type Detail =
   | { status: 'loading' }
@@ -182,6 +182,7 @@ function ProfileView({ profile }: { profile: PublicProfile }) {
           <AppText>{profile.about_me}</AppText>
         </Card>
       )}
+      <CompatibilitySection profileId={profile.id} />
       {sections.map(section => (
         <InfoSection key={section.title} {...section} />
       ))}

@@ -124,6 +124,10 @@ class PreferencesUpdate(_Partial):
     mother_tongues: _list_of(Label, 20) | None = None
     locations: _list_of(Label, 20) | None = None
     diets: _list_of(Diet, len(Diet)) | None = None
+    educations: _list_of(Detail, 10) | None = None
+    occupations: _list_of(Detail, 10) | None = None
+    smoking: _list_of(Habit, len(Habit)) | None = None
+    drinking: _list_of(Habit, len(Habit)) | None = None
     about_partner: LongText | None = None
 
 
@@ -194,6 +198,10 @@ class PreferencesRead(_Read):
     mother_tongues: list[str]
     locations: list[str]
     diets: list[Diet]
+    educations: list[str]
+    occupations: list[str]
+    smoking: list[Habit]
+    drinking: list[Habit]
     about_partner: str | None
 
 

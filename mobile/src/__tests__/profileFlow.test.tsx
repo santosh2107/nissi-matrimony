@@ -63,6 +63,10 @@ const DRAFT: Profile = {
     mother_tongues: [],
     locations: [],
     diets: [],
+    educations: [],
+    occupations: [],
+    smoking: [],
+    drinking: [],
     about_partner: null,
   },
   privacy: {
@@ -193,7 +197,9 @@ test('cancelling the photo picker uploads nothing', async () => {
 
   const photosItem = app.root
     .findAll(node => node.props.accessibilityRole === 'button')
-    .find(node => node.findAll(child => child.props.children === 'Photos').length)!;
+    .find(
+      node => node.findAll(child => child.props.children === 'Photos').length,
+    )!;
   await act(async () => photosItem.props.onPress());
   expect(screenText()).toContain('No photos yet');
 

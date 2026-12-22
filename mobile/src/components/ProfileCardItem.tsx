@@ -9,6 +9,10 @@ interface ProfileCardItemProps {
   /** Extra details line, such as "5' 4\" · Never married". */
   details: string;
   onPress: () => void;
+  /** Compatibility from 0 to 100, shown as a badge; null shows nothing. */
+  score?: number | null;
+  /** One reason the profile was suggested. */
+  highlight?: string;
 }
 
 /** One search result: photo, name, age and the main facts. */
@@ -16,6 +20,8 @@ export function ProfileCardItem({
   card,
   details,
   onPress,
+  score,
+  highlight,
 }: ProfileCardItemProps) {
   const place = [card.city, card.state].filter(Boolean).join(', ');
   const name = card.full_name ?? card.profile_id;
@@ -43,6 +49,9 @@ export function ProfileCardItem({
       )}
       <View style={styles.text}>
         <View style={styles.badges}>
+          {score !== undefined && score !== null && (
+            <Badge label={`${score}% match`} strong />
+          )}
           {card.is_new && <Badge label="New" />}
           {card.active_recently && <Badge label="Active recently" />}
         </View>
@@ -69,6 +78,11 @@ export function ProfileCardItem({
             {place}
           </AppText>
         )}
+        {!!highlight && (
+          <AppText variant="caption" color={colors.primary} numberOfLines={2}>
+            {highlight}
+          </AppText>
+        )}
         <AppText variant="caption" color={colors.textDisabled}>
           {card.profile_id}
         </AppText>
@@ -77,10 +91,13 @@ export function ProfileCardItem({
   );
 }
 
-function Badge({ label }: { label: string }) {
+function Badge({ label, strong }: { label: string; strong?: boolean }) {
   return (
-    <View style={styles.badge}>
-      <AppText variant="caption" color={colors.primaryDark}>
+    <View style={[styles.badge, strong && styles.strongBadge]}>
+      <AppText
+        variant="caption"
+        color={strong ? colors.textInverse : colors.primaryDark}
+      >
         {label}
       </AppText>
     </View>
@@ -119,11 +136,15 @@ const styles = StyleSheet.create({
   },
   badges: {
     flexDirection: 'row',
+    flexWrap: 'wrap',
     gap: spacing.xs,
   },
   badge: {
     paddingHorizontal: spacing.sm,
     borderRadius: radius.pill,
     backgroundColor: colors.secondaryLight,
+  },
+  strongBadge: {
+    backgroundColor: colors.primary,
   },
 });

@@ -24,7 +24,7 @@ class DiscoveryRepository(BaseRepository[Profile]):
     model = Profile
 
     @staticmethod
-    def _from(query: Select) -> Select:
+    def with_sections(query: Select) -> Select:
         return (
             query.select_from(Profile)
             .join(User, User.id == Profile.user_id)
@@ -41,9 +41,11 @@ class DiscoveryRepository(BaseRepository[Profile]):
         offset: int,
         limit: int,
     ) -> tuple[list[Profile], int]:
-        total = self.db.scalar(self._from(select(func.count(Profile.id))).where(*conditions))
+        total = self.db.scalar(
+            self.with_sections(select(func.count(Profile.id))).where(*conditions)
+        )
         ids = self.db.scalars(
-            self._from(select(Profile.id))
+            self.with_sections(select(Profile.id))
             .where(*conditions)
             .order_by(*order_by, Profile.id)
             .offset(offset)

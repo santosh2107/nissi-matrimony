@@ -52,9 +52,9 @@ app/
 │   ├── auth/          # OTP, passwords, Google, sessions, role guards, SMS/email adapters
 │   ├── users/         # accounts, roles, deletion requests
 │   ├── profiles/      # profile sections, photos, privacy, approval; visibility.py decides who sees what
-│   └── discovery/     # search, new and nearby lists, profile views, saved and recent searches
+│   ├── discovery/     # search, new and nearby lists, profile views, saved and recent searches
+│   └── matchmaking/   # scoring.py (pure, replaceable ranker), recommendations, daily matches, feedback
 └── (future) modules/
-    ├── matching/       # not yet implemented
     ├── chat/           # not yet implemented
     └── payments/       # not yet implemented
 ```
@@ -97,9 +97,10 @@ src/
 │                 DiscoverContext (the current search, shared by the Discover screens)
 ├── hooks/        useSubmit: one request at a time, with form errors
 ├── navigation/    RootNavigator → BottomTabNavigator; the Profile tab is ProfileNavigator,
-│                  the Discover tab is DiscoverNavigator
+│                  the Discover tab is DiscoverNavigator, the Home tab is HomeNavigator
 ├── screens/      tab screens; auth/ for sign-in; profile/ for profile setup and editing;
-│                 discover/ for results, filters, saved searches and profile detail
+│                 discover/ for results, filters, saved searches and profile detail;
+│                 matches/ for the Home tab's matches, must-haves and the score section
 └── services/api/ apiClient (axios), config.ts (.env-driven base URL), *Service.ts per domain
 ```
 
@@ -123,7 +124,6 @@ route to a shared `ComingSoon` placeholder until their sprints land.
 
 ## Future-sprint domain boundaries (not yet implemented)
 
-- **matching** — smart matchmaking (discovery and search are built: Sprint 4)
 - **interests** — sent/received interest requests
 - **chat** — real-time messaging
 - **verification** — profile verification workflow

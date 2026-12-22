@@ -5,6 +5,7 @@ from app.modules.auth.router import router as auth_router
 from app.modules.discovery.router import profile_router as discovery_profile_router
 from app.modules.discovery.router import router as discovery_router
 from app.modules.discovery.router import saved_router
+from app.modules.matchmaking.router import router as matches_router
 from app.modules.profiles.router import admin_router as profiles_admin_router
 from app.modules.profiles.router import media_router
 from app.modules.profiles.router import router as profiles_router
@@ -19,5 +20,6 @@ api_router.include_router(profiles_router, prefix="/profiles", tags=["profiles"]
 api_router.include_router(discovery_profile_router, prefix="/profiles", tags=["discovery"])
 api_router.include_router(discovery_router, prefix="/discovery", tags=["discovery"])
 api_router.include_router(saved_router, prefix="/saved-searches", tags=["discovery"])
+api_router.include_router(matches_router, prefix="/matches", tags=["matchmaking"])
 api_router.include_router(media_router, prefix="/media", tags=["media"])
 api_router.include_router(profiles_admin_router, prefix="/admin/profiles", tags=["admin: profiles"])

@@ -13,7 +13,7 @@ sprint does not start before that.
 | 2 | Authentication | Approved | [sprint-02](sprints/sprint-02-authentication.md) |
 | 3 | Profiles | Approved | [sprint-03](sprints/sprint-03-profiles.md) |
 | 4 | Discovery | Approved | [sprint-04](sprints/sprint-04-discovery.md) |
-| 5 | Matching | Not started | |
+| 5 | Matching | Approved | [sprint-05](sprints/sprint-05-matchmaking.md) |
 | 6 | Connections | Not started | |
 | 7 | Chat | Not started | |
 | 8 | Safety | Not started | |
@@ -29,6 +29,7 @@ sprint does not start before that.
 | Final Terms of Use and Privacy Policy text and version | Release |
 | SMS provider, SMTP account and Google OAuth client (development mocks until then) | Testing with real users |
 | Sprint 4 defaults: other gender only; "Near me" by state; any member may search before approval; income filter only for incomes shown to everyone (see [sprint-04](sprints/sprint-04-discovery.md#defaults-to-confirm)) | To be discussed with the client; the defaults stay until then |
+| Sprint 5 defaults: factor weights; default must-haves (marital status, religion); the other person's must-haves respected; 10 daily matches (see [sprint-05](sprints/sprint-05-matchmaking.md#defaults-to-confirm)) | To be discussed with the client; the defaults stay until then |
 | Free interest limit; blocking behaviour | Sprint 6 |
 | Chat eligibility; what happens to chats when a membership expires | Sprint 7 |
 | Identity verification policy and document retention | Sprint 8 |
@@ -45,3 +46,4 @@ sprint does not start before that.
 | 22 December 2026 | Sprint 3 approved with its defaults as built: profiles need staff approval; editing an approved profile sends it back for review; photos are visible to all members unless the member chooses connections only |
 | 22 December 2026 | Brand: the product is named "Nissi Matrimony" and uses the client's logo and its colours (plum and gold) in the app and admin panel |
 | 22 December 2026 | Sprint 4 approved; its defaults stay as built until they are discussed with the client |
+| 22 December 2026 | Sprint 5 approved; its defaults stay as built until they are discussed with the client |

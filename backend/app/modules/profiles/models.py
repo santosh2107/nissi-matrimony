@@ -238,6 +238,17 @@ class PartnerPreferences(Base):
         ARRAY(String(60)), default=list, server_default="{}"
     )
     diets: Mapped[list[str]] = mapped_column(ARRAY(String(16)), default=list, server_default="{}")
+    # Words to find in a qualification or occupation, such as "MBA" or "nurse".
+    educations: Mapped[list[str]] = mapped_column(
+        ARRAY(String(100)), default=list, server_default="{}"
+    )
+    occupations: Mapped[list[str]] = mapped_column(
+        ARRAY(String(100)), default=list, server_default="{}"
+    )
+    smoking: Mapped[list[str]] = mapped_column(ARRAY(String(16)), default=list, server_default="{}")
+    drinking: Mapped[list[str]] = mapped_column(
+        ARRAY(String(16)), default=list, server_default="{}"
+    )
     about_partner: Mapped[str | None] = mapped_column(Text)
 
 

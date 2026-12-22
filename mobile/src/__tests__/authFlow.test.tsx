@@ -11,7 +11,12 @@ import {
   formatDateInput,
   toIsoDate,
 } from '../screens/auth/registrationDetails';
-import { apiClient, AuthTokens, clearSession, startSession } from '../services/api';
+import {
+  apiClient,
+  AuthTokens,
+  clearSession,
+  startSession,
+} from '../services/api';
 
 const { act } = ReactTestRenderer;
 
@@ -60,7 +65,29 @@ async function choose(label: string, value: string) {
   await act(async () => chips.props.onChange(value));
 }
 
-const screenText = () => JSON.stringify(app.toJSON());
+type Rendered = ReturnType<ReactTestRenderer.ReactTestRenderer['toJSON']>;
+
+/** All text on screen, from the rendered tree's children only: nested
+ * navigators make the full tree circular. */
+function textOf(tree: ReactTestRenderer.ReactTestRenderer): string {
+  const parts: string[] = [];
+  const walk = (node: Rendered | string): void => {
+    if (!node) {
+      return;
+    }
+    if (typeof node === 'string') {
+      parts.push(node);
+    } else if (Array.isArray(node)) {
+      node.forEach(walk);
+    } else {
+      (node.children ?? []).forEach(walk);
+    }
+  };
+  walk(tree.toJSON());
+  return parts.join('');
+}
+
+const screenText = () => textOf(app);
 
 beforeEach(async () => {
   jest.useFakeTimers();
@@ -74,11 +101,9 @@ afterEach(async () => {
 });
 
 test('a new member registers by phone, verifies and signs out', async () => {
-  const post = jest
-    .spyOn(apiClient, 'post')
-    .mockImplementation(async path => ({
-      data: { data: path === '/auth/verify-otp' ? TOKENS : CHALLENGE },
-    }));
+  const post = jest.spyOn(apiClient, 'post').mockImplementation(async path => ({
+    data: { data: path === '/auth/verify-otp' ? TOKENS : CHALLENGE },
+  }));
   await launch();
 
   await press('Create account');

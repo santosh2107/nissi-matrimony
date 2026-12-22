@@ -1,11 +1,12 @@
 import React, { useState } from 'react';
 import { StyleSheet } from 'react-native';
 import { AppTextInput, MultiChoiceChips, SelectField } from '../../components';
-import { Diet, MaritalStatus, profileService } from '../../services/api';
+import { Diet, Habit, MaritalStatus, profileService } from '../../services/api';
 import { useProfile } from '../../store/ProfileContext';
 import {
   AGES,
   DIETS,
+  HABITS,
   HEIGHTS,
   listFromText,
   MARITAL_STATUSES,
@@ -34,6 +35,12 @@ export function PreferencesScreen(props: StepProps<'Preferences'>) {
   const [religions, setReligions] = useState(current.religions.join(', '));
   const [tongues, setTongues] = useState(current.mother_tongues.join(', '));
   const [locations, setLocations] = useState(current.locations.join(', '));
+  const [educations, setEducations] = useState(current.educations.join(', '));
+  const [occupations, setOccupations] = useState(
+    current.occupations.join(', '),
+  );
+  const [smoking, setSmoking] = useState<Habit[]>(current.smoking);
+  const [drinking, setDrinking] = useState<Habit[]>(current.drinking);
   const [about, setAbout] = useState(current.about_partner ?? '');
 
   return (
@@ -57,6 +64,10 @@ export function PreferencesScreen(props: StepProps<'Preferences'>) {
               religions: listFromText(religions),
               mother_tongues: listFromText(tongues),
               locations: listFromText(locations),
+              educations: listFromText(educations),
+              occupations: listFromText(occupations),
+              smoking,
+              drinking,
               about_partner: textOrNull(about),
             }),
           );
@@ -129,6 +140,34 @@ export function PreferencesScreen(props: StepProps<'Preferences'>) {
         helperText="Separate with commas. Empty means any"
         value={locations}
         onChangeText={setLocations}
+      />
+      <AppTextInput
+        label="Qualifications"
+        placeholder="e.g. MBA, nursing"
+        helperText="Words to look for in a qualification. Empty means any"
+        value={educations}
+        onChangeText={setEducations}
+      />
+      <AppTextInput
+        label="Occupations"
+        placeholder="e.g. engineer, teacher"
+        helperText="Words to look for in an occupation. Empty means any"
+        value={occupations}
+        onChangeText={setOccupations}
+      />
+      <MultiChoiceChips
+        label="Smoking"
+        options={HABITS}
+        value={smoking}
+        onChange={setSmoking}
+        helperText="None selected means any"
+      />
+      <MultiChoiceChips
+        label="Drinking"
+        options={HABITS}
+        value={drinking}
+        onChange={setDrinking}
+        helperText="None selected means any"
       />
       <AppTextInput
         label="About the partner you are looking for"

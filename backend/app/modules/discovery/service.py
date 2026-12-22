@@ -89,13 +89,13 @@ class DiscoveryService:
     ) -> tuple[list[Profile], int]:
         if remember and not filters.is_empty():
             self._remember(viewer, filters)
-        conditions = [*self._base_conditions(viewer), *self._filter_conditions(filters)]
+        conditions = [*self.base_conditions(viewer), *self.filter_conditions(filters)]
         return self._page(conditions, ORDERS[sort], page, page_size)
 
     def new_profiles(self, viewer: User, page: int, page_size: int) -> tuple[list[Profile], int]:
         days = get_settings().discovery_new_profile_days
         conditions = [
-            *self._base_conditions(viewer),
+            *self.base_conditions(viewer),
             Profile.approved_at >= utc_now() - timedelta(days=days),
         ]
         return self._page(conditions, ORDERS[SortOrder.NEWEST], page, page_size)
@@ -108,7 +108,7 @@ class DiscoveryService:
         if own is None or not own.state or not own.country:
             return [], 0, None
         conditions = [
-            *self._base_conditions(viewer),
+            *self.base_conditions(viewer),
             _same_text(Profile.country, own.country),
             _same_text(Profile.state, own.state),
         ]
@@ -125,13 +125,13 @@ class DiscoveryService:
     def page_size(requested: int) -> int:
         return min(requested, get_settings().discovery_max_page_size)
 
-    def _base_conditions(self, viewer: User) -> list[ColumnElement[bool]]:
+    def base_conditions(self, viewer: User) -> list[ColumnElement[bool]]:
         conditions = [discoverable_condition(viewer)]
         if get_settings().discovery_opposite_gender_only and viewer.gender:
             conditions.append(User.gender != viewer.gender)
         return conditions
 
-    def _filter_conditions(self, filters: SearchFilters) -> list[ColumnElement[bool]]:
+    def filter_conditions(self, filters: SearchFilters) -> list[ColumnElement[bool]]:
         today = date.today()
         conditions: list[ColumnElement[bool]] = []
         if filters.profile_id:

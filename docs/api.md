@@ -55,6 +55,11 @@ code). This page covers what the generated reference does not.
 | POST | `/profiles/{id}/view` | Record that the member opened the profile; counted once a day |
 | GET, POST | `/saved-searches` | List or create named searches (`name`, `filters`) |
 | PUT, DELETE | `/saved-searches/{id}` | Rename or change, or delete, one of the member's saved searches |
+| GET | `/matches/recommended?page=&page_size=&only_new=` | The member's matches, best first, with `score` and `highlights` |
+| GET | `/matches/daily` | Today's matches, chosen once a day; `meta.day` is the date |
+| GET | `/matches/{id}/score` | Compatibility with one visible profile, factor by factor. 404 if the member may not see it |
+| POST | `/matches/feedback` | `profile_id` and `action`: `good_match`, `not_interested` or `clear` |
+| GET, PATCH | `/matches/preferences` | Which partner preferences are must-haves (`must_have`) |
 | POST | `/profiles/me/photos` | Upload a photo (multipart field `file`: JPEG, PNG or WebP) |
 | PUT | `/profiles/me/photos/order` | Reorder photos: `photo_ids` lists every photo once |
 | POST | `/profiles/me/photos/{id}/primary` | Make a photo the main one |
@@ -88,6 +93,20 @@ With `DISCOVERY_OPPOSITE_GENDER_ONLY`, only the other gender is listed.
   422.
 - A member may keep `SAVED_SEARCHES_MAX` saved searches (422 beyond that);
   names are unique per member, ignoring case (409).
+
+### Matchmaking
+
+Scores run from 0 to 100 and say how well stated preferences line up, not
+whether a marriage would succeed. A score is `null` when nothing could be
+compared. Each factor in `/matches/{id}/score` has an `outcome`: `match`,
+`partial`, `no_match`, `not_stated` (the member has no preference) or
+`missing` (the other profile lacks the detail); the last two do not count.
+
+Lists are rebuilt when they are older than `MATCH_REFRESH_MINUTES` or the
+member's own profile, preferences, privacy or must-haves change. Visibility
+and "Not interested" are checked on every read, so such profiles drop out at
+once. Must-have names are `age`, `height`, `marital_status`, `religion`,
+`mother_tongue`, `location` and `diet`.
 
 ### Photo links
 
