@@ -55,9 +55,9 @@ app/
 │   ├── profiles/      # profile sections, photos, privacy, approval; visibility.py decides who sees what
 │   ├── discovery/     # search, new and nearby lists, profile views, saved and recent searches
 │   ├── matchmaking/   # scoring.py (pure, replaceable ranker), recommendations, daily matches, feedback
-│   └── connections/   # interests, connections, shortlist, blocks, reports; eligibility.py for chat and contact
+│   ├── connections/   # interests, connections, shortlist, blocks, reports; eligibility.py for chat and contact
+│   └── chat/          # conversations, messages, receipts, attachments; realtime.py (Redis Pub/Sub, presence)
 └── (future) modules/
-    ├── chat/           # not yet implemented
     └── payments/       # not yet implemented
 ```
 
@@ -96,22 +96,22 @@ src/
 │                 LoadingState, ErrorState, EmptyState, FormScreen, ChoiceChips, Checkbox,
 │                 BrandLogo, InfoSection, ProfileCardItem
 ├── store/        AuthContext (session), ProfileContext (the member's own profile),
-│                 DiscoverContext (the current search, shared by the Discover screens)
+│                 DiscoverContext (the current search, shared by the Discover screens),
+│                 ChatContext (the chat socket and the unread count)
 ├── hooks/        useSubmit: one request at a time, with form errors
 ├── navigation/    RootNavigator → BottomTabNavigator; the Profile tab is ProfileNavigator,
 │                  the Discover tab is DiscoverNavigator, the Home tab is HomeNavigator,
-│                  the Interests tab is InterestsNavigator
+│                  the Interests tab is InterestsNavigator, the Chat tab is ChatNavigator
 ├── screens/      tab screens; auth/ for sign-in; profile/ for profile setup and editing;
 │                 discover/ for results, filters, saved searches and profile detail;
 │                 matches/ for the Home tab's matches, must-haves and the score section;
 │                 interests/ for the Interests tab; connections/ for profile actions
-│                 and blocked members
+│                 and blocked members; chat/ for conversations
 └── services/api/ apiClient (axios), config.ts (.env-driven base URL), *Service.ts per domain
 ```
 
 The bottom tab bar (`Home`, `Discover`, `Interests`, `Chat`, `Profile`) is the
-app's top-level navigation. Each tab except Chat, which is still a placeholder,
-has its own stack navigator.
+app's top-level navigation. Each tab has its own stack navigator.
 
 ## Admin layout (`admin-web/src/`)
 
@@ -129,7 +129,6 @@ route to a shared `ComingSoon` placeholder until their sprints land.
 
 ## Future-sprint domain boundaries (not yet implemented)
 
-- **chat** — real-time messaging
 - **verification** — profile verification workflow
 - **payments** — subscriptions, billing
 

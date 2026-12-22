@@ -5,7 +5,7 @@ export type BottomTabParamList = {
   Home: undefined;
   Discover: undefined;
   Interests: NavigatorScreenParams<InterestsStackParamList> | undefined;
-  Chat: undefined;
+  Chat: NavigatorScreenParams<ChatStackParamList> | undefined;
   Profile: NavigatorScreenParams<ProfileStackParamList> | undefined;
 };
 
@@ -45,6 +45,12 @@ export type HomeStackParamList = {
 
 export type InterestsStackParamList = {
   InterestsHome: undefined;
+  ProfileDetail: ProfileDetailParams;
+};
+
+export type ChatStackParamList = {
+  Conversations: undefined;
+  Conversation: { conversationId: string; name: string };
   ProfileDetail: ProfileDetailParams;
 };
 

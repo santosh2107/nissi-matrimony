@@ -2,6 +2,7 @@ from fastapi import APIRouter
 
 from app.api.v1.endpoints import health
 from app.modules.auth.router import router as auth_router
+from app.modules.chat import router as chat
 from app.modules.connections import router as connections
 from app.modules.discovery.router import profile_router as discovery_profile_router
 from app.modules.discovery.router import router as discovery_router
@@ -30,5 +31,9 @@ api_router.include_router(
 api_router.include_router(connections.shortlist_router, prefix="/shortlist", tags=["connections"])
 api_router.include_router(connections.blocks_router, prefix="/blocks", tags=["connections"])
 api_router.include_router(connections.reports_router, prefix="/reports", tags=["connections"])
+api_router.include_router(chat.conversations_router, prefix="/conversations", tags=["chat"])
+api_router.include_router(chat.messages_router, prefix="/messages", tags=["chat"])
+api_router.include_router(chat.attachments_router, prefix="/attachments", tags=["chat"])
+api_router.include_router(chat.socket_router, tags=["chat"])
 api_router.include_router(media_router, prefix="/media", tags=["media"])
 api_router.include_router(profiles_admin_router, prefix="/admin/profiles", tags=["admin: profiles"])

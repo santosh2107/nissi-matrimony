@@ -153,6 +153,28 @@ class Settings(BaseSettings):
     # Reports a member may file in any 24 hours, against misuse of reporting.
     report_daily_limit: int = Field(default=10, ge=1, alias="REPORT_DAILY_LIMIT")
 
+    # --- Chat ---
+    chat_message_max_length: int = Field(default=2000, ge=1, alias="CHAT_MESSAGE_MAX_LENGTH")
+    chat_messages_per_minute: int = Field(default=30, ge=1, alias="CHAT_MESSAGES_PER_MINUTE")
+    chat_history_page_max: int = Field(default=100, ge=1, alias="CHAT_HISTORY_PAGE_MAX")
+    # Attachments are checked by a scanner before they are kept. `none` is a
+    # development mock that accepts everything and is refused when deployed;
+    # `disabled` turns attachments off.
+    chat_attachment_scanner: Literal["none", "disabled"] = Field(
+        default="none", alias="CHAT_ATTACHMENT_SCANNER"
+    )
+    chat_attachment_max_bytes: int = Field(
+        default=10_000_000, ge=1, alias="CHAT_ATTACHMENT_MAX_BYTES"
+    )
+    chat_attachments_per_hour: int = Field(
+        default=20, ge=0, alias="CHAT_ATTACHMENTS_PER_HOUR"
+    )
+    chat_image_max_dimension: int = Field(default=1600, ge=64, alias="CHAT_IMAGE_MAX_DIMENSION")
+    # A member counts as online while a device keeps its chat connection alive.
+    chat_presence_ttl_seconds: int = Field(default=70, ge=10, alias="CHAT_PRESENCE_TTL_SECONDS")
+    # A chat connection must sign in within this many seconds.
+    chat_auth_timeout_seconds: int = Field(default=10, ge=1, alias="CHAT_AUTH_TIMEOUT_SECONDS")
+
     @property
     def match_default_must_have(self) -> list[str]:
         return [
@@ -185,6 +207,11 @@ class Settings(BaseSettings):
                 )
             if self.jwt_secret.get_secret_value().startswith(EXAMPLE_SECRET_PREFIX):
                 raise ValueError("JWT_SECRET must not be the example value")
+            if self.chat_attachment_scanner == "none":
+                raise ValueError(
+                    "CHAT_ATTACHMENT_SCANNER=none is a development mock; configure a "
+                    "scanner or set it to disabled in staging and production"
+                )
             if "console" in (self.sms_provider, self.email_provider):
                 raise ValueError(
                     "SMS_PROVIDER and EMAIL_PROVIDER must be real providers in staging and "

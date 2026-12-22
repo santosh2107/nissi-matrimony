@@ -136,6 +136,7 @@ class PrivacyUpdate(_Partial):
     contact_visibility: Audience | None = None
     income_visibility: Audience | None = None
     hide_profile: bool | None = None
+    show_online_status: bool | None = None
 
     @model_validator(mode="after")
     def check_audiences(self) -> "PrivacyUpdate":
@@ -210,6 +211,7 @@ class PrivacyRead(_Read):
     contact_visibility: Audience
     income_visibility: Audience
     hide_profile: bool
+    show_online_status: bool
 
 
 class PhotoRead(BaseModel):

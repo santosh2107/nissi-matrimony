@@ -27,18 +27,7 @@ def process_photo(data: bytes) -> ProcessedPhoto:
     the GPS position where the photo was taken.
     """
     settings = get_settings()
-    unsupported = ValidationException("Upload a JPEG, PNG or WebP photo")
-    try:
-        image = Image.open(BytesIO(data))
-        if image.format not in ALLOWED_FORMATS:
-            raise unsupported
-        if image.width * image.height > MAX_PIXELS:
-            raise ValidationException("The photo is too large")
-        image.load()
-        image = ImageOps.exif_transpose(image)
-    except (UnidentifiedImageError, OSError, ValueError, Image.DecompressionBombError) as exc:
-        raise unsupported from exc
-
+    image = decode_image(data)
     if min(image.size) < settings.photo_min_dimension:
         raise ValidationException(
             f"The photo must be at least {settings.photo_min_dimension} pixels wide and high"
@@ -52,6 +41,27 @@ def process_photo(data: bytes) -> ProcessedPhoto:
         width=full.width,
         height=full.height,
     )
+
+
+def decode_image(data: bytes) -> Image.Image:
+    """Open an upload as a JPEG, PNG or WebP image, upright, refusing anything else."""
+    unsupported = ValidationException("Upload a JPEG, PNG or WebP photo")
+    try:
+        image = Image.open(BytesIO(data))
+        if image.format not in ALLOWED_FORMATS:
+            raise unsupported
+        if image.width * image.height > MAX_PIXELS:
+            raise ValidationException("The photo is too large")
+        image.load()
+        return ImageOps.exif_transpose(image)
+    except (UnidentifiedImageError, OSError, ValueError, Image.DecompressionBombError) as exc:
+        raise unsupported from exc
+
+
+def reencoded_jpeg(image: Image.Image, longest_side: int) -> tuple[bytes, int, int]:
+    """The image as a JPEG with no metadata, no larger than `longest_side`."""
+    resized = _resized(_flatten(image), longest_side)
+    return _jpeg(resized), resized.width, resized.height
 
 
 def _flatten(image: Image.Image) -> Image.Image:

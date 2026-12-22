@@ -21,6 +21,9 @@ class EventName(StrEnum):
     INTEREST_REJECTED = "interest.rejected"
     INTEREST_WITHDRAWN = "interest.withdrawn"
     PROFILE_REPORTED = "profile.reported"
+    # A message for a member with no live chat connection: a push may follow.
+    MESSAGE_RECEIVED_OFFLINE = "message.received_offline"
+    CONVERSATION_REPORTED = "conversation.reported"
 
 
 @dataclass(frozen=True)

@@ -75,6 +75,8 @@ export interface PrivacySettings {
   contact_visibility: Audience;
   income_visibility: Audience;
   hide_profile: boolean;
+  /** Whether connections see when the member is online or was last seen. */
+  show_online_status: boolean;
 }
 
 export interface ProfilePhoto {

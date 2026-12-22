@@ -137,6 +137,7 @@ def test_first_read_creates_an_empty_draft_once(client, member) -> None:
         "contact_visibility": "connections",
         "income_visibility": "connections",
         "hide_profile": False,
+        "show_online_status": True,
     }
 
 

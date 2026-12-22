@@ -267,6 +267,8 @@ class PrivacySettings(Base):
     contact_visibility: Mapped[str] = mapped_column(String(16), default=Audience.CONNECTIONS)
     income_visibility: Mapped[str] = mapped_column(String(16), default=Audience.CONNECTIONS)
     hide_profile: Mapped[bool] = mapped_column(default=False)
+    # Whether others see when the member is online or was last active in chat.
+    show_online_status: Mapped[bool] = mapped_column(default=True, server_default=text("true"))
 
 
 class ProfilePhoto(Base):

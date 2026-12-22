@@ -29,6 +29,7 @@ export function PrivacyScreen({
   const [contact, setContact] = useState<Audience>(current.contact_visibility);
   const [income, setIncome] = useState<Audience>(current.income_visibility);
   const [hidden, setHidden] = useState(current.hide_profile);
+  const [online, setOnline] = useState(current.show_online_status);
 
   const save = () =>
     submit(async () => {
@@ -38,6 +39,7 @@ export function PrivacyScreen({
           contact_visibility: contact,
           income_visibility: income,
           hide_profile: hidden,
+          show_online_status: online,
         }),
       );
       navigation.goBack();
@@ -71,6 +73,11 @@ export function PrivacyScreen({
         label="Hide my profile. Nobody can find or view it until I show it again."
         checked={hidden}
         onChange={setHidden}
+      />
+      <Checkbox
+        label="Show connections when I am online or was last seen in chat."
+        checked={online}
+        onChange={setOnline}
       />
       <AppButton label="Save" loading={isSubmitting} onPress={save} />
     </FormScreen>

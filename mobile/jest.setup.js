@@ -35,3 +35,9 @@ jest.mock(
 jest.mock('react-native-image-picker', () => ({
   launchImageLibrary: jest.fn(async () => ({ didCancel: true })),
 }));
+
+// The chat socket never connects under Jest; chat tests pass their own fake.
+global.WebSocket = class {
+  send() {}
+  close() {}
+};

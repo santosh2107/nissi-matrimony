@@ -33,8 +33,13 @@ def get_auth_context(
     """
     if credentials is None:
         raise UnauthorizedException("Sign in to continue")
+    return authenticate_token(db, credentials.credentials)
 
-    user_id, session_id = read_access_token(credentials.credentials)
+
+def authenticate_token(db: Session, token: str) -> AuthContext:
+    """Check an access token against its session and account. Also used by the chat
+    socket, which checks again before every action."""
+    user_id, session_id = read_access_token(token)
     session = db.get(UserSession, session_id)
     if (
         session is None

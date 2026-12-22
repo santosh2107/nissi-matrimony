@@ -23,3 +23,10 @@ export { matchService } from './matchService';
 export type * from './matchTypes';
 export { connectionService } from './connectionService';
 export type * from './connectionTypes';
+export {
+  chatService,
+  MESSAGES_PER_PAGE,
+  newClientMessageId,
+} from './chatService';
+export { ChatSocket, chatSocketUrl } from './chatSocket';
+export type * from './chatTypes';

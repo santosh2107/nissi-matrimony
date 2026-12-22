@@ -14,6 +14,7 @@ def make_settings(**overrides: str) -> Settings:
         "JWT_SECRET": "x" * 40,
         "EMAIL_PROVIDER": "smtp",
         "SMS_PROVIDER": "disabled",
+        "CHAT_ATTACHMENT_SCANNER": "disabled",
     }
     return Settings(_env_file=None, **(values | overrides))
 
@@ -33,6 +34,7 @@ def test_valid_production_settings_are_accepted() -> None:
         {"JWT_SECRET": "local-only-example-secret-change-me-0123456789"},
         {"SMS_PROVIDER": "console"},
         {"EMAIL_PROVIDER": "console"},
+        {"CHAT_ATTACHMENT_SCANNER": "none"},
     ],
 )
 def test_unsafe_or_unknown_environment_is_rejected(overrides: dict[str, str]) -> None:

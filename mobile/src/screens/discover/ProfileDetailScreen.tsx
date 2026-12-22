@@ -1,5 +1,5 @@
 import React, { useCallback, useEffect, useState } from 'react';
-import { useNavigation } from '@react-navigation/native';
+import { NavigationProp, useNavigation } from '@react-navigation/native';
 import {
   Image,
   ScrollView,
@@ -15,7 +15,10 @@ import {
   InfoSection,
   LoadingState,
 } from '../../components';
-import { ProfileDetailParams } from '../../navigation/types';
+import {
+  BottomTabParamList,
+  ProfileDetailParams,
+} from '../../navigation/types';
 import { CompatibilitySection } from '../matches/CompatibilitySection';
 import { ProfileActions } from '../connections/ProfileActions';
 import {
@@ -91,7 +94,7 @@ export function ProfileDetailScreen({ route }: Props) {
 }
 
 function ProfileView({ profile }: { profile: PublicProfile }) {
-  const navigation = useNavigation();
+  const navigation = useNavigation<NavigationProp<BottomTabParamList>>();
   const { width } = useWindowDimensions();
   const photoWidth = width - spacing.lg * 2;
   const sections: { title: string; rows: InfoRow[] }[] = [
@@ -189,6 +192,17 @@ function ProfileView({ profile }: { profile: PublicProfile }) {
         profileId={profile.id}
         name={profile.full_name ?? profile.profile_id}
         onBlocked={() => navigation.goBack()}
+        onOpenChat={conversationId =>
+          navigation.navigate('Chat', {
+            screen: 'Conversation',
+            // Keep the conversation list beneath, so Back leads to it.
+            initial: false,
+            params: {
+              conversationId,
+              name: profile.full_name ?? profile.profile_id,
+            },
+          })
+        }
       />
       <CompatibilitySection profileId={profile.id} />
       {sections.map(section => (

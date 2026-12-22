@@ -15,7 +15,7 @@ sprint does not start before that.
 | 4 | Discovery | Approved | [sprint-04](sprints/sprint-04-discovery.md) |
 | 5 | Matching | Approved | [sprint-05](sprints/sprint-05-matchmaking.md) |
 | 6 | Connections | Approved | [sprint-06](sprints/sprint-06-connections.md) |
-| 7 | Chat | Not started | |
+| 7 | Chat | Approved | [sprint-07](sprints/sprint-07-chat.md) |
 | 8 | Safety | Not started | |
 | 9 | Payments | Not started | |
 | 10 | Dashboard | Not started | |
@@ -31,7 +31,9 @@ sprint does not start before that.
 | Sprint 4 defaults: other gender only; "Near me" by state; any member may search before approval; income filter only for incomes shown to everyone (see [sprint-04](sprints/sprint-04-discovery.md#defaults-to-confirm)) | To be discussed with the client; the defaults stay until then |
 | Sprint 5 defaults: factor weights; default must-haves (marital status, religion); the other person's must-haves respected; 10 daily matches (see [sprint-05](sprints/sprint-05-matchmaking.md#defaults-to-confirm)) | To be discussed with the client; the defaults stay until then |
 | Sprint 6 defaults: 10 interests a day; 30 days before resending after a decline; blocks work both ways and end the connection; connections see contact details (see [sprint-06](sprints/sprint-06-connections.md#defaults-to-confirm)) | To be discussed with the client; the defaults stay until then |
-| Chat eligibility; what happens to chats when a membership expires | Sprint 7 |
+| Sprint 7 defaults: only connections chat; a block closes the chat and its files; online status shown unless turned off; photos and PDFs up to 10 MB; 30 messages a minute (see [sprint-07](sprints/sprint-07-chat.md#defaults-to-confirm)) | To be discussed with the client; the defaults stay until then |
+| What happens to chats when a membership expires | Sprint 9 |
+| Virus scanner for chat attachments (attachments stay `disabled` outside development until then) | Release |
 | Identity verification policy and document retention | Sprint 8 |
 | Plans, prices, renewal, refunds; payment provider and store billing rules | Sprint 9 |
 
@@ -48,3 +50,4 @@ sprint does not start before that.
 | 22 December 2026 | Sprint 4 approved; its defaults stay as built until they are discussed with the client |
 | 22 December 2026 | Sprint 5 approved; its defaults stay as built until they are discussed with the client |
 | 22 December 2026 | Sprint 6 approved; its defaults stay as built until they are discussed with the client |
+| 22 December 2026 | Sprint 7 approved; its defaults stay as built until they are discussed with the client |

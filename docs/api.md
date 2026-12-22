@@ -21,7 +21,9 @@ code). This page covers what the generated reference does not.
 | `PROFILE_NOT_APPROVED` | 403 | Sending an interest needs the member's own profile approved |
 | `INTEREST_LIMIT_REACHED` | 403 | The member sent `INTEREST_DAILY_LIMIT` interests in the last 24 hours |
 | `REPORT_LIMIT_REACHED` | 403 | The member filed `REPORT_DAILY_LIMIT` reports in the last 24 hours |
-| `NOT_CONNECTED`, `NOT_SHARED` | 403 | Contact details: not connected, or the member shares them with nobody |
+| `NOT_CONNECTED`, `NOT_SHARED` | 403 | Contact details or chat: not connected, or the member shares contact with nobody |
+| `MEMBER_UNAVAILABLE` | 403 | Chat: the other member is suspended, deleted or blocked (a block is not revealed) |
+| `ATTACHMENTS_DISABLED` | 403 | Chat attachments are turned off (`CHAT_ATTACHMENT_SCANNER=disabled`) |
 | `CONFLICT` | 409 | An account with this identifier already exists |
 | `REGISTRATION_REQUIRED` | 409 | First Google sign-in: repeat with `registration` |
 | `RATE_LIMITED` | 429 | Too many attempts; `details.retry_after` is in seconds |
@@ -75,6 +77,15 @@ code). This page covers what the generated reference does not.
 | POST | `/reports` | Report a profile: `profile_id`, `reason`, optional `details`, `block` |
 | GET | `/profiles/{id}/relationship` | Interest, connection and shortlist state with a profile, whether an interest can be sent and why not |
 | GET | `/profiles/{id}/contact` | Phone and email, for a connection the member shares contact with |
+| GET, POST | `/conversations` | The member's conversations, latest first, with `meta.unread_total`; POST `{profile_id}` opens the one with a connection |
+| GET | `/conversations/{id}` | One conversation: profile card, last message, unread count, presence, `read_up_to_seq` |
+| GET, POST | `/conversations/{id}/messages` | History, oldest first (`before_seq`, `after_seq`, `limit`); POST sends `client_message_id` with `body` and/or `attachment_id` (`meta.created` is false for a repeat) |
+| POST | `/conversations/{id}/report` | Report a conversation: `reason`, optional `details`, `block` |
+| PATCH | `/messages/{id}/read` | Mark this message and every earlier one read |
+| DELETE | `/messages/{id}` | Delete a message for the member only |
+| POST | `/attachments` | Upload a chat file (multipart `conversation_id`, `file`: JPEG, PNG, WebP or PDF); send it with `attachment_id` |
+| GET | `/attachments/{id}/{full\|thumbnail}` | The file, through a signed link from the API. Not the envelope |
+| WS | `/ws/chat` | Real-time chat; see below |
 | POST | `/profiles/me/photos` | Upload a photo (multipart field `file`: JPEG, PNG or WebP) |
 | PUT | `/profiles/me/photos/order` | Reorder photos: `photo_ids` lists every photo once |
 | POST | `/profiles/me/photos/{id}/primary` | Make a photo the main one |
@@ -140,6 +151,27 @@ once. Must-have names are `age`, `height`, `marital_status`, `religion`,
 - Report reasons: `fake_profile`, `inappropriate_content`, `harassment`,
   `scam`, `already_married`, `other`. A second open report on the same
   member is 409.
+
+### Chat
+
+- Only connected members chat. Every request and socket action checks it
+  again, so a block or suspension stops the chat at once. Members outside a
+  conversation get 404.
+- Every message has a `seq`, increasing by one in its conversation; clients
+  order by it and catch up with `after_seq`. `status` (`sent`, `delivered`,
+  `read`) is set only on the member's own messages.
+- `client_message_id` (8–64 letters, digits, `_`, `.`, `-`) is chosen by the
+  app; repeating it returns the saved message. The same id in another
+  conversation is 409.
+- Socket `/api/v1/ws/chat`: the first frame must be
+  `{"type": "auth", "token": "<access token>"}` within
+  `CHAT_AUTH_TIMEOUT_SECONDS`, or the socket closes with code 4401 (also used
+  when the session ends). Then the app sends `send` (`conversation_id`,
+  `client_message_id`, `body`, `attachment_id`), `typing`, `read`
+  (`conversation_id`, `seq`) and `ping` every 25 seconds. The server sends
+  `ready`, `ack` (with the saved message), `message`, `receipt` (`status`,
+  `up_to_seq`), `typing`, `error` (`code`, `message`, `client_message_id`)
+  and `pong`.
 
 ### Photo links
 

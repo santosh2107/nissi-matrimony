@@ -74,6 +74,7 @@ const DRAFT: Profile = {
     contact_visibility: 'connections',
     income_visibility: 'connections',
     hide_profile: false,
+    show_online_status: true,
   },
   photos: [],
   submitted_at: null,

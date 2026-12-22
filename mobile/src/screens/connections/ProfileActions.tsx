@@ -9,6 +9,7 @@ import {
   ChoiceChips,
 } from '../../components';
 import {
+  chatService,
   connectionService,
   Contact,
   InterestAction,
@@ -50,10 +51,17 @@ interface Props {
   name: string;
   /** Called after the member blocks this profile, which hides it. */
   onBlocked: () => void;
+  /** Opens the chat with this connection. */
+  onOpenChat: (conversationId: string) => void;
 }
 
 /** What the member can do with another member's profile. */
-export function ProfileActions({ profileId, name, onBlocked }: Props) {
+export function ProfileActions({
+  profileId,
+  name,
+  onBlocked,
+  onOpenChat,
+}: Props) {
   const [state, setState] = useState<State>({ status: 'loading' });
   const [busy, setBusy] = useState(false);
   const [notice, setNotice] = useState<string | null>(null);
@@ -144,6 +152,15 @@ export function ProfileActions({ profileId, name, onBlocked }: Props) {
       {relation.connection_id ? (
         <>
           <AppText color={colors.success}>You are connected.</AppText>
+          <AppButton
+            label="Send message"
+            disabled={busy}
+            onPress={() =>
+              run(async () => {
+                onOpenChat((await chatService.start(profileId)).id);
+              }, '')
+            }
+          />
           {contact ? (
             <ContactDetails contact={contact} />
           ) : (

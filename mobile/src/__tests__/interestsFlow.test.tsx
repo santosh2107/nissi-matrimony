@@ -144,7 +144,11 @@ test('received interests can be accepted, and each list loads', async () => {
     .spyOn(apiClient, 'patch')
     .mockImplementation(async (_path, body) => {
       received = [];
-      return { data: { data: { ...RECEIVED, status: 'accepted', ...body } } };
+      return {
+        data: {
+          data: { ...RECEIVED, status: 'accepted', ...(body as object) },
+        },
+      };
     });
   await render(<InterestsNavigator />);
 
