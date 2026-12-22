@@ -97,6 +97,8 @@ class ProfileCard(BaseModel):
     occupation: str | None
     photo_url: str | None
     active_recently: bool
+    # Verification staff approved an identity document.
+    id_verified: bool
     is_new: bool
 
 
@@ -143,6 +145,8 @@ class PublicProfileRead(BaseModel):
     hobbies: list[str]
     photos: list[PublicPhotoRead]
     active_recently: bool
+    # Verification staff approved an identity document.
+    id_verified: bool
 
 
 class SavedSearchWrite(BaseModel):

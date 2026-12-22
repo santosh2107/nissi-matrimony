@@ -51,12 +51,14 @@ app/
 │   └── redis.py       # Redis connection pool, get_redis()
 ├── modules/
 │   ├── auth/          # OTP, passwords, Google, sessions, role guards, SMS/email adapters
-│   ├── users/         # accounts, roles, deletion requests
+│   ├── users/         # accounts, roles, deletion requests (erased by moderation/retention.py)
 │   ├── profiles/      # profile sections, photos, privacy, approval; visibility.py decides who sees what
 │   ├── discovery/     # search, new and nearby lists, profile views, saved and recent searches
 │   ├── matchmaking/   # scoring.py (pure, replaceable ranker), recommendations, daily matches, feedback
 │   ├── connections/   # interests, connections, shortlist, blocks, reports; eligibility.py for chat and contact
-│   └── chat/          # conversations, messages, receipts, attachments; realtime.py (Redis Pub/Sub, presence)
+│   ├── chat/          # conversations, messages, receipts, attachments; realtime.py (Redis Pub/Sub, presence)
+│   ├── verification/  # identity documents: encrypted storage, staff review, signed links, retention
+│   └── moderation/    # report categories and queue, warnings, suspension, audit.py, retention.py (daily job)
 └── (future) modules/
     └── payments/       # not yet implemented
 ```
@@ -106,7 +108,7 @@ src/
 │                 discover/ for results, filters, saved searches and profile detail;
 │                 matches/ for the Home tab's matches, must-haves and the score section;
 │                 interests/ for the Interests tab; connections/ for profile actions
-│                 and blocked members; chat/ for conversations
+│                 and blocked members; chat/ for conversations; profile/VerificationScreen
 └── services/api/ apiClient (axios), config.ts (.env-driven base URL), *Service.ts per domain
 ```
 
@@ -118,18 +120,22 @@ app's top-level navigation. Each tab has its own stack navigator.
 ```
 src/
 ├── theme/        mirrors mobile's tokens, backed by CSS custom properties in index.css
-├── auth/         StaffAuthProvider, useStaffAuth, ProtectedRoute
+├── auth/         StaffAuthProvider, useStaffAuth, ProtectedRoute, RequireRole, roles.ts
 ├── layouts/      DashboardLayout (+ Sidebar, Topbar) — the shell every page renders inside
-├── pages/        Dashboard, Login, profiles/ (approval queue and review), ComingSoon
+├── pages/        Dashboard, Login, profiles/ (approval queue and review), verification/
+│                 (identity queue and review), reports/ (report queue and decisions),
+│                 audit/ (audit log), ComingSoon
 └── services/api/ same apiClient/error-normalization pattern as mobile
 ```
 
-Profiles opens the approval queue. Verification, Subscriptions and Settings
-route to a shared `ComingSoon` placeholder until their sprints land.
+The sidebar and routes follow the staff member's roles (`auth/roles.ts`):
+verification staff see Profiles and Verification, support staff see Reports,
+super admins see everything including the Audit log. This only shapes the
+page; the API checks every request. Subscriptions and Settings route to a
+shared `ComingSoon` placeholder until their sprints land.
 
 ## Future-sprint domain boundaries (not yet implemented)
 
-- **verification** — profile verification workflow
 - **payments** — subscriptions, billing
 
 Each will land as its own backend module plus the corresponding mobile

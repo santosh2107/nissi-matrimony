@@ -34,6 +34,9 @@ class InterestAction(StrEnum):
 
 
 class ReportReason(StrEnum):
+    """The report categories first seeded by migration; the report_categories table
+    is the list members choose from."""
+
     FAKE_PROFILE = "fake_profile"
     INAPPROPRIATE_CONTENT = "inappropriate_content"
     HARASSMENT = "harassment"
@@ -147,7 +150,6 @@ class UserReport(Base):
     __tablename__ = "user_reports"
     __table_args__ = (
         CheckConstraint("reporter_user_id <> reported_user_id", name="not_self"),
-        _one_of("reason", ReportReason),
         _one_of("status", ReportStatus),
         # One open report per reporter and member; staff close it before another.
         Index(
@@ -166,9 +168,20 @@ class UserReport(Base):
     profile_id: Mapped[uuid.UUID | None] = mapped_column(
         ForeignKey("profiles.id", ondelete="SET NULL")
     )
-    reason: Mapped[str] = mapped_column(String(32))
+    reason: Mapped[str] = mapped_column(
+        String(32), ForeignKey("report_categories.code", ondelete="RESTRICT")
+    )
     details: Mapped[str | None] = mapped_column(Text)
     status: Mapped[str] = mapped_column(String(16), default=ReportStatus.OPEN)
+    assigned_to_user_id: Mapped[uuid.UUID | None] = mapped_column(
+        ForeignKey("users.id", ondelete="SET NULL")
+    )
+    handled_by_user_id: Mapped[uuid.UUID | None] = mapped_column(
+        ForeignKey("users.id", ondelete="SET NULL")
+    )
+    handled_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    resolution: Mapped[str | None] = mapped_column(String(16))
+    resolution_note: Mapped[str | None] = mapped_column(Text)
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utc_now)
     updated_at: Mapped[datetime] = mapped_column(
         DateTime(timezone=True), default=utc_now, onupdate=utc_now

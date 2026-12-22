@@ -51,6 +51,8 @@ export interface ProfileCard {
   occupation: string | null;
   photo_url: string | null;
   active_recently: boolean;
+  /** Staff approved an identity document. */
+  id_verified: boolean;
   is_new: boolean;
 }
 
@@ -95,6 +97,7 @@ export interface PublicProfile {
   hobbies: string[];
   photos: PublicPhoto[];
   active_recently: boolean;
+  id_verified: boolean;
 }
 
 export interface SavedSearch {

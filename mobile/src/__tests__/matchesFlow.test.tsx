@@ -39,6 +39,7 @@ const CARD: MatchCard = {
   occupation: 'Nurse',
   photo_url: null,
   active_recently: false,
+  id_verified: false,
   is_new: false,
   score: 82,
   highlights: ['Lives in one of your preferred places'],
@@ -53,6 +54,7 @@ const DETAIL = {
   hobbies: [],
   photos: [],
   active_recently: false,
+  id_verified: false,
 } as unknown as PublicProfile;
 
 const SCORE: MatchScore = {

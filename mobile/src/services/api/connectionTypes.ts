@@ -61,13 +61,17 @@ export interface Contact {
   email: string | null;
 }
 
-export type ReportReason =
-  | 'fake_profile'
-  | 'inappropriate_content'
-  | 'harassment'
-  | 'scam'
-  | 'already_married'
-  | 'other';
+/** A report category code from GET /reports/categories; staff manage the list. */
+export type ReportReason = string;
+
+export type ReportKind = 'profile' | 'conversation';
+
+export interface ReportCategory {
+  code: ReportReason;
+  label: string;
+  for_profiles: boolean;
+  for_conversations: boolean;
+}
 
 export interface ListPage<T> {
   items: T[];

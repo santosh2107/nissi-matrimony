@@ -25,6 +25,7 @@ export type ProfileStackParamList = {
   Privacy: Step;
   // Same params as the steps, so one navigate call can open any of these screens.
   BlockedMembers: Step;
+  Verification: Step;
 };
 
 /** Another member's profile; opened from Home, Discover and Interests. */

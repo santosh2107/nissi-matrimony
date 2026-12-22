@@ -43,6 +43,8 @@ from app.modules.profiles.visibility import (
     discoverable_condition,
     photo_listed_condition,
     prime_relations,
+    shown_last_active,
+    shows_activity,
 )
 from app.modules.users.models import User
 
@@ -65,7 +67,8 @@ def _same_text(column, value: str) -> ColumnElement[bool]:
 
 ORDERS = {
     SortOrder.NEWEST: (Profile.approved_at.desc().nulls_last(),),
-    SortOrder.RECENTLY_ACTIVE: (User.last_active_at.desc().nulls_last(),),
+    # Members who hide their activity sort as if never active.
+    SortOrder.RECENTLY_ACTIVE: (shown_last_active().desc().nulls_last(),),
     # A later date of birth is a younger member.
     SortOrder.AGE_ASCENDING: (User.date_of_birth.desc().nulls_last(),),
     SortOrder.AGE_DESCENDING: (User.date_of_birth.asc().nulls_last(),),
@@ -283,9 +286,12 @@ class DiscoveryService:
     # --- Reading -----------------------------------------------------------------------
 
     @staticmethod
-    def _active_recently(user: User, now: datetime) -> bool:
+    def _active_recently(profile: Profile, now: datetime) -> bool:
+        if not shows_activity(profile):
+            return False
+        last_active = profile.user.last_active_at
         days = get_settings().discovery_active_days
-        return user.last_active_at is not None and now - user.last_active_at <= timedelta(days=days)
+        return last_active is not None and now - last_active <= timedelta(days=days)
 
     @staticmethod
     def _listed_photos(viewer: User, profile: Profile) -> list[ProfilePhoto]:
@@ -315,7 +321,8 @@ class DiscoveryService:
                 if photos
                 else None
             ),
-            active_recently=self._active_recently(profile.user, now),
+            active_recently=self._active_recently(profile, now),
+            id_verified=profile.user.id_verified_at is not None,
             is_new=profile.approved_at is not None and profile.approved_at >= new_since,
         )
 
@@ -363,5 +370,6 @@ class DiscoveryService:
                 )
                 for photo in self._listed_photos(viewer, profile)
             ],
-            active_recently=self._active_recently(profile.user, utc_now()),
+            active_recently=self._active_recently(profile, utc_now()),
+            id_verified=profile.user.id_verified_at is not None,
         )

@@ -16,7 +16,7 @@ sprint does not start before that.
 | 5 | Matching | Approved | [sprint-05](sprints/sprint-05-matchmaking.md) |
 | 6 | Connections | Approved | [sprint-06](sprints/sprint-06-connections.md) |
 | 7 | Chat | Approved | [sprint-07](sprints/sprint-07-chat.md) |
-| 8 | Safety | Not started | |
+| 8 | Safety | Approved | [sprint-08](sprints/sprint-08-safety.md) |
 | 9 | Payments | Not started | |
 | 10 | Dashboard | Not started | |
 | 11 | Admin | Not started | |
@@ -34,7 +34,8 @@ sprint does not start before that.
 | Sprint 7 defaults: only connections chat; a block closes the chat and its files; online status shown unless turned off; photos and PDFs up to 10 MB; 30 messages a minute (see [sprint-07](sprints/sprint-07-chat.md#defaults-to-confirm)) | To be discussed with the client; the defaults stay until then |
 | What happens to chats when a membership expires | Sprint 9 |
 | Virus scanner for chat attachments (attachments stay `disabled` outside development until then) | Release |
-| Identity verification policy and document retention | Sprint 8 |
+| Sprint 8 defaults: identity verification optional (no Aadhaar); documents deleted 30 days after the decision; closed accounts erased after 30 days; 3 reporters flag a member; support staff may read a reported conversation's last 50 messages (see [sprint-08](sprints/sprint-08-safety.md#defaults-to-confirm)) | To be discussed with the client; the defaults stay until then |
+| Identity verification provider and legal review of document handling | Release |
 | Plans, prices, renewal, refunds; payment provider and store billing rules | Sprint 9 |
 
 ## Client decisions made
@@ -51,3 +52,4 @@ sprint does not start before that.
 | 22 December 2026 | Sprint 5 approved; its defaults stay as built until they are discussed with the client |
 | 22 December 2026 | Sprint 6 approved; its defaults stay as built until they are discussed with the client |
 | 22 December 2026 | Sprint 7 approved; its defaults stay as built until they are discussed with the client |
+| 22 December 2026 | Sprint 8 approved; its defaults stay as built until they are discussed with the client |

@@ -17,7 +17,6 @@ import {
   AppText,
   AppTextInput,
   Checkbox,
-  ChoiceChips,
   EmptyState,
   ErrorState,
   LoadingState,
@@ -38,7 +37,7 @@ import {
 } from '../../services/api';
 import { useChat } from '../../store/ChatContext';
 import { colors, radius, spacing } from '../../theme';
-import { REPORT_REASONS } from '../connections/ProfileActions';
+import { ReportReasonField } from '../connections/ProfileActions';
 import { clockTime, presenceText } from './format';
 
 type Props = NativeStackScreenProps<ChatStackParamList, 'Conversation'>;
@@ -713,9 +712,8 @@ function SafetyPanel({
   return (
     <View style={styles.safety}>
       <AppText variant="subheading">Report this conversation</AppText>
-      <ChoiceChips
-        label="Reason"
-        options={REPORT_REASONS}
+      <ReportReasonField
+        kind="conversation"
         value={reason}
         onChange={setReason}
       />

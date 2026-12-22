@@ -12,8 +12,8 @@ Redis, Docker Compose. See `docs/architecture.md` for the full picture and
 ## Sprint boundary — read this before adding anything
 
 Work follows the SRS sprint plan, one sprint at a time. `docs/sprint-tracker.md`
-shows the current sprint and the client decisions each one needs. Up to Sprint 7
-(chat) there is **no verification and no payments**. Do not add
+shows the current sprint and the client decisions each one needs. Up to Sprint 8
+(verification and safety) there are **no payments**. Do not add
 business-domain code "while you're in there", and do not begin a sprint until
 the owner has approved the previous one.
 
@@ -45,6 +45,12 @@ the owner has approved the previous one.
   `app/modules/profiles/visibility.py`.
 - Decide who may chat or see contact details only through
   `app/modules/connections/eligibility.py`, checked on every action.
+- Record every staff decision with `app/modules/moderation/audit.py`
+  (`audit.record`) in the same transaction; `details` holds ids and reasons,
+  never documents, messages or contact details. Audit rows cannot be changed.
+- Identity documents are read only through `app/modules/verification/`:
+  encrypted at rest, served to verification staff by short-lived signed links,
+  never in a member API.
 - Raise `app/core/exceptions.py` subclasses for expected failure cases
   (`NotFoundException`, `ValidationException`, etc.) — they're converted to
   the envelope automatically by the handlers registered in `main.py`. Don't

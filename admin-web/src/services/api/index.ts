@@ -17,3 +17,37 @@ export type {
   ReviewQueueItem,
   ReviewQueuePage,
 } from './profileReviewService';
+export {
+  approveVerification,
+  assignVerification,
+  fetchVerification,
+  fetchVerificationQueue,
+  rejectVerification,
+} from './verificationReviewService';
+export type {
+  DocumentLink,
+  Page,
+  VerificationQueueItem,
+  VerificationReview,
+  VerificationStatus,
+} from './verificationReviewService';
+export {
+  assignReport,
+  fetchAuditLog,
+  fetchReport,
+  fetchReportedMessages,
+  fetchReportQueue,
+  reinstateMember,
+  resolveReport,
+} from './moderationService';
+export type {
+  AuditEntry,
+  MemberRef,
+  ModerationAction,
+  ReportDetail,
+  ReportedMessage,
+  ReportKind,
+  ReportQueueItem,
+  ReportResolution,
+  ReportStatus,
+} from './moderationService';

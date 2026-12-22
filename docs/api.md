@@ -24,6 +24,7 @@ code). This page covers what the generated reference does not.
 | `NOT_CONNECTED`, `NOT_SHARED` | 403 | Contact details or chat: not connected, or the member shares contact with nobody |
 | `MEMBER_UNAVAILABLE` | 403 | Chat: the other member is suspended, deleted or blocked (a block is not revealed) |
 | `ATTACHMENTS_DISABLED` | 403 | Chat attachments are turned off (`CHAT_ATTACHMENT_SCANNER=disabled`) |
+| `VERIFICATION_LIMIT_REACHED` | 403 | The member submitted `VERIFICATION_SUBMISSIONS_PER_DAY` documents in the last 24 hours |
 | `CONFLICT` | 409 | An account with this identifier already exists |
 | `REGISTRATION_REQUIRED` | 409 | First Google sign-in: repeat with `registration` |
 | `RATE_LIMITED` | 429 | Too many attempts; `details.retry_after` is in seconds |
@@ -48,11 +49,11 @@ code). This page covers what the generated reference does not.
 | POST | `/auth/logout` | End this session, or all with `all_devices` |
 | POST | `/auth/staff/login`, `/auth/staff/refresh` | Admin portal sign-in; refresh token in an HttpOnly cookie |
 | GET | `/users/me` | The signed-in account |
-| DELETE | `/users/me` | Delete the account; it cannot be restored |
+| DELETE | `/users/me` | Delete the account; it cannot be restored. `erase_after` says when its data is erased |
 | GET, PATCH | `/profiles/me` | The member's own profile. Created as an empty draft on first read. PATCH changes only the fields sent; `null` clears one |
 | POST | `/profiles/me/submit` | Submit for approval. 422 with `details.missing` if required fields are empty |
 | GET, PATCH | `/profiles/me/preferences` | Partner preferences |
-| GET, PATCH | `/profiles/me/privacy` | Who sees photos, contact details and income; `hide_profile` |
+| GET, PATCH | `/profiles/me/privacy`, `/privacy` | Who sees photos, contact details and income; `hide_profile`; `show_online_status`. Both paths are the same settings |
 | GET | `/discovery/profiles` | Search. Filters, `sort` and `page`/`page_size` are query parameters; list filters repeat the key (`religions=A&religions=B`). Page 1 is kept in recent searches |
 | GET | `/discovery/new` | Profiles approved in the last `DISCOVERY_NEW_PROFILE_DAYS` days, newest first |
 | GET | `/discovery/nearby` | Profiles in the member's state and country, their city first. `meta.near` is `null` when the member has not given a state |
@@ -74,7 +75,8 @@ code). This page covers what the generated reference does not.
 | PATCH, DELETE | `/shortlist/{profile_id}` | Change the note, or remove (removing twice is fine) |
 | GET | `/blocks` | Members the member blocked: name and profile ID only |
 | POST, DELETE | `/blocks/{profile_id}` | Block or unblock; repeating either changes nothing |
-| POST | `/reports` | Report a profile: `profile_id`, `reason`, optional `details`, `block` |
+| GET | `/reports/categories?kind=profile\|conversation` | Report reasons members can choose (`code`, `label`) |
+| POST | `/reports` | Report a profile: `profile_id`, `reason` (a category code), optional `details`, `block` |
 | GET | `/profiles/{id}/relationship` | Interest, connection and shortlist state with a profile, whether an interest can be sent and why not |
 | GET | `/profiles/{id}/contact` | Phone and email, for a connection the member shares contact with |
 | GET, POST | `/conversations` | The member's conversations, latest first, with `meta.unread_total`; POST `{profile_id}` opens the one with a connection |
@@ -94,9 +96,26 @@ code). This page covers what the generated reference does not.
 | GET | `/admin/profiles?status=&page=&page_size=` | Staff: profiles in a status, longest waiting first; `meta` has the total |
 | GET | `/admin/profiles/{id}` | Staff: the full profile with its status history |
 | POST | `/admin/profiles/{id}/approve`, `/reject` | Staff: decide on a waiting profile. Rejection needs a `reason`, which the member sees |
+| GET | `/verification/me` | Member: phone, email and identity verification, the latest request with its rejection reason, `can_submit`, accepted `document_types`. Never the documents |
+| POST | `/verification/requests` | Member: send an identity document (multipart `document_type`, `front`, optional `back`; JPEG, PNG, WebP or PDF). 409 while one waits or once verified |
+| GET | `/admin/verification?status=&page=&page_size=` | Verification staff: requests in a status, oldest waiting first |
+| GET | `/admin/verification/{id}` | Verification staff: the request, the member, earlier requests and document links signed for this staff member (`VERIFICATION_URL_TTL_SECONDS`) |
+| POST | `/admin/verification/{id}/assign`, `/approve`, `/reject` | Verification staff: take, approve, or reject with a `reason` the member sees |
+| GET | `/admin/verification/documents/{id}?viewer=&expires=&signature=` | The decrypted document, through a signed link; the staff member's role is checked again and the view is logged. `Cache-Control: no-store`. Not the envelope |
+| GET | `/admin/reports?kind=profile\|conversation&status=&page=` | Support staff: reports, oldest open first, with `open_reporters` and `flagged` |
+| GET | `/admin/reports/{kind}/{id}` | Support staff: a report with the reported member's moderation history |
+| POST | `/admin/reports/{kind}/{id}/assign` | Support staff: take a report |
+| POST | `/admin/reports/{kind}/{id}/resolve` | Support staff: `resolution` (`dismiss`, `no_action`, `warn`, `suspend`) and a `note` |
+| GET | `/admin/reports/conversation/{id}/messages` | Support staff: the conversation's latest `MODERATION_CONVERSATION_MESSAGES` messages. Each read is logged |
+| GET | `/admin/members/{user_id}/moderation` | Support staff: a member's status, open reporters and actions |
+| POST | `/admin/members/{user_id}/warn`, `/suspend`, `/reinstate` | Support staff: with a `reason`. Suspending signs the member out everywhere and closes their chat connections. Staff accounts are not handled here |
+| GET | `/admin/deletion-requests?status=pending\|erased` | Support staff: closed accounts and when their data is erased |
+| GET | `/admin/audit-logs?action=&target_type=&target_id=&actor=&page=` | Super admin: the audit log, newest first |
 
-Profile endpoints require the member role; `/admin/profiles` requires
-`super_admin` or `verification_staff`. A member's profile is always found from
+Profile endpoints require the member role; `/admin/profiles` and
+`/admin/verification` require `super_admin` or `verification_staff`;
+`/admin/reports`, `/admin/members` and `/admin/deletion-requests` require
+`super_admin` or `support_staff`; `/admin/audit-logs` requires `super_admin`. A member's profile is always found from
 the signed-in account: no endpoint takes another member's profile ID.
 
 ### Discovery
@@ -148,9 +167,10 @@ once. Must-have names are `age`, `height`, `marital_status`, `religion`,
 - A block works both ways, everywhere: search, matches, profiles, photos,
   lists, interests and contact. Blocking a profile the member cannot see is
   allowed, so a member who was blocked first can still block or report.
-- Report reasons: `fake_profile`, `inappropriate_content`, `harassment`,
-  `scam`, `already_married`, `other`. A second open report on the same
-  member is 409.
+- Report reasons are the codes from `GET /reports/categories` (staff manage
+  the list; it starts with `fake_profile`, `inappropriate_content`,
+  `harassment`, `scam`, `already_married`, `other`). An unknown or retired
+  code is 422. A second open report on the same member is 409.
 
 ### Chat
 
@@ -172,6 +192,27 @@ once. Must-have names are `age`, `height`, `marital_status`, `religion`,
   `ready`, `ack` (with the saved message), `message`, `receipt` (`status`,
   `up_to_seq`), `typing`, `error` (`code`, `message`, `client_message_id`)
   and `pong`.
+
+### Verification and moderation
+
+- Identity verification is optional and never asks for Aadhaar. Documents
+  are encrypted at rest and appear in no member response; staff open them
+  through links signed for one staff member, which expire after
+  `VERIFICATION_URL_TTL_SECONDS` (2 minutes). They are deleted
+  `VERIFICATION_DOCUMENT_RETENTION_DAYS` (30) after the decision; the decision
+  stays.
+- An approved request sets the member's `id_verified`, shown on profile cards
+  and profiles.
+- Suspending a member revokes every session, closes their chat sockets
+  (`session_ended` event, close code 4401) and hides them everywhere other
+  members look. Reinstating restores the account; the member signs in again.
+- A member with open reports from `REPORT_FLAG_THRESHOLD` (3) different
+  members is `flagged` in the report queue.
+- Every staff decision, document view and message read is in the audit log.
+  The database refuses to change or delete audit rows.
+- Closed accounts are erased `ACCOUNT_ERASURE_AFTER_DAYS` (30) after the
+  request by `python -m app.modules.moderation.retention`, which also deletes
+  expired documents. Run it daily.
 
 ### Photo links
 

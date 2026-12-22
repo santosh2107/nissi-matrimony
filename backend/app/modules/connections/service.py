@@ -43,6 +43,8 @@ from app.modules.connections.schemas import (
     ShortlistItem,
 )
 from app.modules.discovery.service import DiscoveryService
+from app.modules.moderation.categories import require_category
+from app.modules.moderation.models import ReportKind
 from app.modules.profiles.models import Profile, ProfileStatus
 from app.modules.profiles.repository import ProfileRepository
 from app.modules.profiles.service import public_profile_id
@@ -358,6 +360,7 @@ class ConnectionService:
 
     def report(self, viewer: User, data: ReportWrite) -> UserReport:
         target = self._existing(viewer, data.profile_id)
+        require_category(self.db, data.reason, ReportKind.PROFILE)
         now = utc_now()
         if self.reports.filed_since(viewer.id, now - DAY) >= get_settings().report_daily_limit:
             raise ForbiddenException(

@@ -6,7 +6,6 @@ from typing import Annotated
 from pydantic import BaseModel, Field, StringConstraints
 
 from app.modules.chat.models import AttachmentKind, MessageKind
-from app.modules.connections.models import ReportReason
 from app.modules.discovery.schemas import ProfileCard
 
 ClientMessageId = Annotated[
@@ -83,13 +82,14 @@ class HistoryQuery(BaseModel):
 
 
 class ConversationReportWrite(BaseModel):
-    reason: ReportReason
+    # A code from GET /reports/categories.
+    reason: Annotated[str, StringConstraints(strip_whitespace=True, max_length=32)]
     details: Annotated[str, StringConstraints(strip_whitespace=True, max_length=1000)] | None = None
     block: bool = False
 
 
 class ConversationReportRead(BaseModel):
     id: uuid.UUID
-    reason: ReportReason
+    reason: str
     status: str
     created_at: datetime

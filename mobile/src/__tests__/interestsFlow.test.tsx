@@ -36,6 +36,7 @@ const CARD: ProfileCard = {
   occupation: 'Nurse',
   photo_url: null,
   active_recently: false,
+  id_verified: false,
   is_new: false,
 };
 
@@ -56,6 +57,7 @@ const DETAIL = {
   hobbies: [],
   photos: [],
   active_recently: false,
+  id_verified: false,
 } as unknown as PublicProfile;
 
 const NO_RELATION: Relationship = {
@@ -278,6 +280,21 @@ test('blocking asks first, and a report can also block', async () => {
         },
       };
     }
+    if (path === '/reports/categories') {
+      // Reasons come from the list staff manage, not from the app.
+      return {
+        data: {
+          data: [
+            {
+              code: 'fake_profile',
+              label: 'Fake profile',
+              for_profiles: true,
+              for_conversations: true,
+            },
+          ],
+        },
+      };
+    }
     throw new AxiosError('Network Error');
   });
   const post = jest.spyOn(apiClient, 'post').mockResolvedValue({ data: {} });
@@ -295,6 +312,7 @@ test('blocking asks first, and a report can also block', async () => {
   expect(post).not.toHaveBeenCalledWith('/blocks/p-2');
 
   await press('Report');
+  expect(screenText()).toContain('Fake profile');
   await press('Send report');
   expect(screenText()).toContain('Choose a reason');
   await choose('Reason', 'fake_profile');

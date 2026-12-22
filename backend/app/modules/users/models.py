@@ -97,6 +97,8 @@ class User(Base):
     profile_created_by: Mapped[str | None] = mapped_column(String(16))
 
     deletion_requested_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    # Set when verification staff approve an identity document; shown as a badge.
+    id_verified_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
     # Set when the member signs in or refreshes a session; never shown exactly.
     last_active_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), index=True)
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utc_now)
@@ -109,3 +111,27 @@ class User(Base):
     @property
     def roles(self) -> set[RoleName]:
         return {RoleName(link.role_name) for link in self.role_links}
+
+
+class DeletionStatus(StrEnum):
+    PENDING = "pending"
+    ERASED = "erased"
+
+
+class AccountDeletionRequest(Base):
+    """A closed account waiting for erasure. Kept after erasure, without a foreign key,
+    as the record that the data was erased and when."""
+
+    __tablename__ = "account_deletion_requests"
+    __table_args__ = (
+        CheckConstraint("status IN ('pending', 'erased')", name="status_valid"),
+        CheckConstraint("(status = 'erased') = (erased_at IS NOT NULL)", name="erased_has_time"),
+        Index("ix_account_deletion_requests_due", "status", "erase_after"),
+    )
+
+    id: Mapped[uuid.UUID] = mapped_column(primary_key=True, default=uuid.uuid4)
+    user_id: Mapped[uuid.UUID] = mapped_column(unique=True)
+    status: Mapped[str] = mapped_column(String(16), default=DeletionStatus.PENDING)
+    requested_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utc_now)
+    erase_after: Mapped[datetime] = mapped_column(DateTime(timezone=True))
+    erased_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))

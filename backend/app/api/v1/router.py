@@ -8,10 +8,12 @@ from app.modules.discovery.router import profile_router as discovery_profile_rou
 from app.modules.discovery.router import router as discovery_router
 from app.modules.discovery.router import saved_router
 from app.modules.matchmaking.router import router as matches_router
+from app.modules.moderation import router as moderation
 from app.modules.profiles.router import admin_router as profiles_admin_router
-from app.modules.profiles.router import media_router
+from app.modules.profiles.router import media_router, privacy_router
 from app.modules.profiles.router import router as profiles_router
 from app.modules.users.router import router as users_router
+from app.modules.verification import router as verification
 
 api_router = APIRouter()
 api_router.include_router(health.router, tags=["health"])
@@ -30,6 +32,8 @@ api_router.include_router(
 )
 api_router.include_router(connections.shortlist_router, prefix="/shortlist", tags=["connections"])
 api_router.include_router(connections.blocks_router, prefix="/blocks", tags=["connections"])
+# GET /reports/categories; members file reports through the connections router.
+api_router.include_router(moderation.categories_router, prefix="/reports", tags=["moderation"])
 api_router.include_router(connections.reports_router, prefix="/reports", tags=["connections"])
 api_router.include_router(chat.conversations_router, prefix="/conversations", tags=["chat"])
 api_router.include_router(chat.messages_router, prefix="/messages", tags=["chat"])
@@ -37,3 +41,23 @@ api_router.include_router(chat.attachments_router, prefix="/attachments", tags=[
 api_router.include_router(chat.socket_router, tags=["chat"])
 api_router.include_router(media_router, prefix="/media", tags=["media"])
 api_router.include_router(profiles_admin_router, prefix="/admin/profiles", tags=["admin: profiles"])
+api_router.include_router(privacy_router, prefix="/privacy", tags=["privacy"])
+api_router.include_router(verification.router, prefix="/verification", tags=["verification"])
+api_router.include_router(
+    verification.admin_router, prefix="/admin/verification", tags=["admin: verification"]
+)
+api_router.include_router(
+    verification.document_router, prefix="/admin/verification", tags=["admin: verification"]
+)
+api_router.include_router(
+    moderation.reports_router, prefix="/admin/reports", tags=["admin: moderation"]
+)
+api_router.include_router(
+    moderation.members_router, prefix="/admin/members", tags=["admin: moderation"]
+)
+api_router.include_router(
+    moderation.deletions_router, prefix="/admin/deletion-requests", tags=["admin: moderation"]
+)
+api_router.include_router(
+    moderation.audit_router, prefix="/admin/audit-logs", tags=["admin: audit"]
+)

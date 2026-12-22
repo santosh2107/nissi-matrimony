@@ -135,6 +135,10 @@ export function ProfileScreen({ navigation }: Props) {
         </AppText>
         <Card style={styles.list}>
           <ListItem
+            label="Verification"
+            onPress={() => navigation.navigate('Verification')}
+          />
+          <ListItem
             label="Blocked members"
             onPress={() => navigation.navigate('BlockedMembers')}
           />

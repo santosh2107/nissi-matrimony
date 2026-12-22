@@ -23,3 +23,5 @@ class UserRead(BaseModel):
 class DeletionRequestRead(BaseModel):
     status: UserStatus
     deletion_requested_at: datetime
+    # When the account's data will be erased (ACCOUNT_ERASURE_AFTER_DAYS later).
+    erase_after: datetime

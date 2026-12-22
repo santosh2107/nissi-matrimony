@@ -35,6 +35,8 @@ Storage = Annotated[MediaStorage, Depends(get_media_storage)]
 
 router = APIRouter(dependencies=[Depends(require_roles(RoleName.MEMBER))])
 admin_router = APIRouter(dependencies=[Depends(require_roles(*REVIEWER_ROLES))])
+# /privacy: the same settings as /profiles/me/privacy, at the path the SRS names.
+privacy_router = APIRouter(dependencies=[Depends(require_roles(RoleName.MEMBER))])
 media_router = APIRouter()
 
 
@@ -89,6 +91,14 @@ def update_privacy(changes: PrivacyUpdate, user: CurrentUser, db: Db) -> dict:
     """Includes `hide_profile`, which takes the profile out of discovery."""
     profile = ProfileService(db).update_privacy(user, changes)
     return success_response(PrivacyRead.model_validate(profile.privacy))
+
+
+privacy_router.add_api_route(
+    "", read_privacy, methods=["GET"], response_model=ApiResponse[PrivacyRead]
+)
+privacy_router.add_api_route(
+    "", update_privacy, methods=["PATCH"], response_model=ApiResponse[PrivacyRead]
+)
 
 
 # --- Member: photos ----------------------------------------------------------------------

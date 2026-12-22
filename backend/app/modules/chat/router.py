@@ -273,6 +273,11 @@ class ChatConnection:
                 payload = json.loads(item["data"])
             except (TypeError, ValueError):
                 continue
+            if payload.get("type") == "session_ended":
+                # Suspended or closed: the device must sign in again, and cannot.
+                with contextlib.suppress(Exception):
+                    await self.websocket.close(code=CLOSE_UNAUTHORIZED)
+                return
             message = payload.get("message") if payload.get("type") == "message" else None
             if message and message.get("sender_id") != str(self.user_id):
                 conversation_id = uuid.UUID(message["conversation_id"])

@@ -8,7 +8,7 @@ import uuid
 from collections.abc import Iterable
 from dataclasses import dataclass
 
-from sqlalchemy import ColumnElement, and_, event, exists, or_, select
+from sqlalchemy import ColumnElement, and_, case, event, exists, or_, select
 from sqlalchemy.orm import Session, object_session
 
 from app.modules.connections.models import BlockedUser, Connection
@@ -163,6 +163,12 @@ def can_view_contact(viewer: User, profile: Profile) -> bool:
     )
 
 
+def shows_activity(profile: Profile) -> bool:
+    """Whether others may see when the member was last active (online status, last
+    seen, "active recently" and the recently-active order)."""
+    return profile.privacy.show_online_status
+
+
 # --- The same rules in SQL, for lists ---------------------------------------------------
 
 
@@ -219,3 +225,9 @@ def photo_listed_condition(viewer: User) -> ColumnElement[bool]:
         ProfilePhoto.status == PhotoStatus.APPROVED,
         audience_condition(PrivacySettings.photo_visibility, viewer),
     )
+
+
+def shown_last_active() -> ColumnElement:
+    """User.last_active_at where the member shows activity, else null. The query must
+    join Profile.user and Profile.privacy."""
+    return case((PrivacySettings.show_online_status.is_(True), User.last_active_at), else_=None)

@@ -10,6 +10,8 @@ import {
   InterestStatus,
   ListPage,
   Relationship,
+  ReportCategory,
+  ReportKind,
   ReportReason,
   ShortlistItem,
 } from './connectionTypes';
@@ -105,6 +107,16 @@ export const connectionService = {
   unblock: async (profileId: string) => {
     await apiClient.delete(`/blocks/${profileId}`);
   },
+
+  reportCategories: async (kind: ReportKind) =>
+    unwrap(
+      await apiClient.get<ApiResponse<ReportCategory[]>>(
+        '/reports/categories',
+        {
+          params: { kind },
+        },
+      ),
+    ),
 
   report: async (
     profileId: string,

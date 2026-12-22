@@ -11,6 +11,8 @@ from app.core.exceptions import ConflictException, NotFoundException, Validation
 from app.core.rate_limit import enforce_rate_limit
 from app.core.storage import MediaStorage, delete_quietly
 from app.db.base import utc_now
+from app.modules.moderation import audit
+from app.modules.moderation.audit import AuditAction
 from app.modules.profiles import media
 from app.modules.profiles.images import process_photo
 from app.modules.profiles.media import PhotoVariant
@@ -306,6 +308,7 @@ class ProfileService:
     def approve(self, profile_id: uuid.UUID, staff: User) -> Profile:
         profile = self._pending_for_update(profile_id)
         self._approve(profile, actor=staff, reason=None)
+        audit.record(self.db, staff.id, AuditAction.PROFILE_APPROVED, "profile", profile.id)
         self.db.commit()
         return profile
 
@@ -313,6 +316,14 @@ class ProfileService:
         profile = self._pending_for_update(profile_id)
         profile.rejection_reason = reason
         self._set_status(profile, ProfileStatus.REJECTED, actor=staff, reason=reason)
+        audit.record(
+            self.db,
+            staff.id,
+            AuditAction.PROFILE_REJECTED,
+            "profile",
+            profile.id,
+            {"reason": reason},
+        )
         self.db.commit()
         return profile
 

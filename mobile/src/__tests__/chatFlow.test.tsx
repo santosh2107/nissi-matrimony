@@ -97,6 +97,7 @@ const CONVERSATION: Conversation = {
     occupation: null,
     photo_url: null,
     active_recently: false,
+    id_verified: false,
     is_new: false,
   },
   last_message: message(1),

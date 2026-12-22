@@ -180,6 +180,7 @@ function ProfileView({ profile }: { profile: PublicProfile }) {
         <AppText color={colors.textSecondary}>
           Profile ID {profile.profile_id}
           {profile.active_recently ? ' · Active recently' : ''}
+          {profile.id_verified ? ' · ID verified' : ''}
         </AppText>
       </View>
       {!!profile.about_me && (

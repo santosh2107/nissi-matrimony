@@ -16,19 +16,72 @@ import {
   InterestBlocker,
   normalizeApiError,
   Relationship,
+  ReportKind,
   ReportReason,
 } from '../../services/api';
 import { colors, spacing } from '../../theme';
 
-export const REPORT_REASONS: readonly { value: ReportReason; label: string }[] =
-  [
-    { value: 'fake_profile', label: 'Fake profile' },
-    { value: 'inappropriate_content', label: 'Inappropriate content' },
-    { value: 'harassment', label: 'Harassment' },
-    { value: 'scam', label: 'Scam or asking for money' },
-    { value: 'already_married', label: 'Already married' },
-    { value: 'other', label: 'Something else' },
-  ];
+type ReasonOptions =
+  | { status: 'loading' }
+  | { status: 'error'; message: string }
+  | { status: 'ready'; options: { value: ReportReason; label: string }[] };
+
+/** Report reasons, from the list staff manage. */
+export function ReportReasonField({
+  kind,
+  value,
+  onChange,
+}: {
+  kind: ReportKind;
+  value: ReportReason | null;
+  onChange: (reason: ReportReason) => void;
+}) {
+  const [state, setState] = useState<ReasonOptions>({ status: 'loading' });
+
+  const load = useCallback(async () => {
+    setState({ status: 'loading' });
+    try {
+      const categories = await connectionService.reportCategories(kind);
+      setState({
+        status: 'ready',
+        options: categories.map(c => ({ value: c.code, label: c.label })),
+      });
+    } catch (failure) {
+      setState({
+        status: 'error',
+        message: normalizeApiError(failure).message,
+      });
+    }
+  }, [kind]);
+
+  useEffect(() => {
+    load();
+  }, [load]);
+
+  if (state.status === 'loading') {
+    return (
+      <AppText variant="caption" color={colors.textSecondary}>
+        Loading reasons…
+      </AppText>
+    );
+  }
+  if (state.status === 'error') {
+    return (
+      <View style={styles.reasonError}>
+        <AppText color={colors.error}>{state.message}</AppText>
+        <AppButton label="Try again" variant="outline" onPress={load} />
+      </View>
+    );
+  }
+  return (
+    <ChoiceChips
+      label="Reason"
+      options={state.options}
+      value={value}
+      onChange={onChange}
+    />
+  );
+}
 
 const BLOCKER_TEXT: Record<InterestBlocker, string> = {
   pending: '',
@@ -337,12 +390,7 @@ function ReportForm({
   return (
     <View style={styles.report}>
       <AppText variant="subheading">Report this profile</AppText>
-      <ChoiceChips
-        label="Reason"
-        options={REPORT_REASONS}
-        value={reason}
-        onChange={setReason}
-      />
+      <ReportReasonField kind="profile" value={reason} onChange={setReason} />
       <AppTextInput
         label="Details (optional)"
         value={details}
@@ -393,5 +441,8 @@ const styles = StyleSheet.create({
   report: {
     gap: spacing.sm,
     paddingTop: spacing.sm,
+  },
+  reasonError: {
+    gap: spacing.xs,
   },
 });

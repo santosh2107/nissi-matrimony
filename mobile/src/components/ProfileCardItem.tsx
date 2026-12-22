@@ -52,6 +52,7 @@ export function ProfileCardItem({
           {score !== undefined && score !== null && (
             <Badge label={`${score}% match`} strong />
           )}
+          {card.id_verified && <Badge label="ID verified" />}
           {card.is_new && <Badge label="New" />}
           {card.active_recently && <Badge label="Active recently" />}
         </View>

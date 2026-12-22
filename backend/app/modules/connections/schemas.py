@@ -5,7 +5,7 @@ from typing import Annotated
 
 from pydantic import BaseModel, Field, StringConstraints
 
-from app.modules.connections.models import InterestAction, InterestStatus, ReportReason
+from app.modules.connections.models import InterestAction, InterestStatus
 from app.modules.discovery.schemas import Page, ProfileCard
 
 Note = Annotated[str, StringConstraints(strip_whitespace=True, max_length=200)]
@@ -77,7 +77,8 @@ class BlockedItem(BaseModel):
 
 class ReportWrite(BaseModel):
     profile_id: uuid.UUID
-    reason: ReportReason
+    # A code from GET /reports/categories.
+    reason: Annotated[str, StringConstraints(strip_whitespace=True, max_length=32)]
     details: ReportDetails | None = None
     # Also block the member, in the same step.
     block: bool = False
@@ -85,7 +86,7 @@ class ReportWrite(BaseModel):
 
 class ReportRead(BaseModel):
     id: uuid.UUID
-    reason: ReportReason
+    reason: str
     status: str
     created_at: datetime
 

@@ -41,6 +41,11 @@ def publish(redis: Redis, user_id: uuid.UUID, payload: dict[str, Any]) -> bool:
         return False
 
 
+def end_sessions(redis: Redis, user_id: uuid.UUID) -> None:
+    """Close the member's live chat connections, after their sessions were revoked."""
+    publish(redis, user_id, {"type": "session_ended"})
+
+
 def mark_online(redis: Redis, user_id: uuid.UUID, connection_id: str) -> None:
     ttl = get_settings().chat_presence_ttl_seconds
     key = _presence_key(user_id)

@@ -10,8 +10,10 @@ from app.modules.chat import models as chat_models  # noqa: F401
 from app.modules.connections import models as connections_models  # noqa: F401
 from app.modules.discovery import models as discovery_models  # noqa: F401
 from app.modules.matchmaking import models as matchmaking_models  # noqa: F401
+from app.modules.moderation import models as moderation_models  # noqa: F401
 from app.modules.profiles import models as profiles_models  # noqa: F401
 from app.modules.users import models as users_models  # noqa: F401
+from app.modules.verification import models as verification_models  # noqa: F401
 
 # Import every module's models here, so Base.metadata has them for autogenerate.
 

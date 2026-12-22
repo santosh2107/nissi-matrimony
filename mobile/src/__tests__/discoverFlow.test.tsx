@@ -39,6 +39,7 @@ const CARD: ProfileCard = {
   occupation: 'Nurse',
   photo_url: null,
   active_recently: true,
+  id_verified: false,
   is_new: false,
 };
 
@@ -75,6 +76,7 @@ const DETAIL: PublicProfile = {
   hobbies: [],
   photos: [],
   active_recently: true,
+  id_verified: false,
 };
 
 let app: ReactTestRenderer.ReactTestRenderer;

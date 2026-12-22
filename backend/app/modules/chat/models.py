@@ -18,7 +18,7 @@ from sqlalchemy import (
 from sqlalchemy.orm import Mapped, mapped_column
 
 from app.db.base import Base, utc_now
-from app.modules.connections.models import ReportReason, ReportStatus
+from app.modules.connections.models import ReportStatus
 
 
 class MessageKind(StrEnum):
@@ -165,7 +165,6 @@ class MessageDeletion(Base):
 class ConversationReport(Base):
     __tablename__ = "conversation_reports"
     __table_args__ = (
-        _one_of("reason", ReportReason),
         _one_of("status", ReportStatus),
         Index(
             "uq_conversation_reports_open",
@@ -180,9 +179,20 @@ class ConversationReport(Base):
     id: Mapped[uuid.UUID] = mapped_column(primary_key=True, default=uuid.uuid4)
     conversation_id: Mapped[uuid.UUID] = _conversation_fk()
     reporter_user_id: Mapped[uuid.UUID] = _user_fk()
-    reason: Mapped[str] = mapped_column(String(32))
+    reason: Mapped[str] = mapped_column(
+        String(32), ForeignKey("report_categories.code", ondelete="RESTRICT")
+    )
     details: Mapped[str | None] = mapped_column(Text)
     status: Mapped[str] = mapped_column(String(16), default=ReportStatus.OPEN)
+    assigned_to_user_id: Mapped[uuid.UUID | None] = mapped_column(
+        ForeignKey("users.id", ondelete="SET NULL")
+    )
+    handled_by_user_id: Mapped[uuid.UUID | None] = mapped_column(
+        ForeignKey("users.id", ondelete="SET NULL")
+    )
+    handled_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    resolution: Mapped[str | None] = mapped_column(String(16))
+    resolution_note: Mapped[str | None] = mapped_column(Text)
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utc_now)
     updated_at: Mapped[datetime] = mapped_column(
         DateTime(timezone=True), default=utc_now, onupdate=utc_now

@@ -166,14 +166,44 @@ class Settings(BaseSettings):
     chat_attachment_max_bytes: int = Field(
         default=10_000_000, ge=1, alias="CHAT_ATTACHMENT_MAX_BYTES"
     )
-    chat_attachments_per_hour: int = Field(
-        default=20, ge=0, alias="CHAT_ATTACHMENTS_PER_HOUR"
-    )
+    chat_attachments_per_hour: int = Field(default=20, ge=0, alias="CHAT_ATTACHMENTS_PER_HOUR")
     chat_image_max_dimension: int = Field(default=1600, ge=64, alias="CHAT_IMAGE_MAX_DIMENSION")
     # A member counts as online while a device keeps its chat connection alive.
     chat_presence_ttl_seconds: int = Field(default=70, ge=10, alias="CHAT_PRESENCE_TTL_SECONDS")
     # A chat connection must sign in within this many seconds.
     chat_auth_timeout_seconds: int = Field(default=10, ge=1, alias="CHAT_AUTH_TIMEOUT_SECONDS")
+
+    # --- Verification, moderation and retention ---
+    # Encrypts identity documents at rest. Any long random string; keep it apart from
+    # JWT_SECRET and back it up: documents cannot be read without it.
+    verification_encryption_key: SecretStr = Field(
+        alias="VERIFICATION_ENCRYPTION_KEY", min_length=32
+    )
+    verification_document_max_bytes: int = Field(
+        default=8_000_000, ge=1, alias="VERIFICATION_DOCUMENT_MAX_BYTES"
+    )
+    verification_image_max_dimension: int = Field(
+        default=2400, ge=300, alias="VERIFICATION_IMAGE_MAX_DIMENSION"
+    )
+    verification_submissions_per_day: int = Field(
+        default=3, ge=1, alias="VERIFICATION_SUBMISSIONS_PER_DAY"
+    )
+    # Staff links to a document stop working after this many seconds.
+    verification_url_ttl_seconds: int = Field(
+        default=120, ge=10, alias="VERIFICATION_URL_TTL_SECONDS"
+    )
+    # Documents are deleted this many days after staff decide; the decision is kept.
+    verification_document_retention_days: int = Field(
+        default=30, ge=0, alias="VERIFICATION_DOCUMENT_RETENTION_DAYS"
+    )
+    # A member reported by this many different members is flagged for staff.
+    report_flag_threshold: int = Field(default=3, ge=1, alias="REPORT_FLAG_THRESHOLD")
+    # Messages staff may read when handling a conversation report (every read is logged).
+    moderation_conversation_messages: int = Field(
+        default=50, ge=0, alias="MODERATION_CONVERSATION_MESSAGES"
+    )
+    # A closed account's data is erased this many days after the request.
+    account_erasure_after_days: int = Field(default=30, ge=0, alias="ACCOUNT_ERASURE_AFTER_DAYS")
 
     @property
     def match_default_must_have(self) -> list[str]:
@@ -207,6 +237,15 @@ class Settings(BaseSettings):
                 )
             if self.jwt_secret.get_secret_value().startswith(EXAMPLE_SECRET_PREFIX):
                 raise ValueError("JWT_SECRET must not be the example value")
+            if self.verification_encryption_key.get_secret_value().startswith(
+                EXAMPLE_SECRET_PREFIX
+            ):
+                raise ValueError("VERIFICATION_ENCRYPTION_KEY must not be the example value")
+            if (
+                self.verification_encryption_key.get_secret_value()
+                == self.jwt_secret.get_secret_value()
+            ):
+                raise ValueError("VERIFICATION_ENCRYPTION_KEY must differ from JWT_SECRET")
             if self.chat_attachment_scanner == "none":
                 raise ValueError(
                     "CHAT_ATTACHMENT_SCANNER=none is a development mock; configure a "

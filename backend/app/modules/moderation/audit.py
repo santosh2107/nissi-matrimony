@@ -1,0 +1,52 @@
+"""The audit log: who did what to whom, for staff actions and system erasure.
+
+`record` only adds the entry to the caller's transaction, so the entry is saved
+with the change it describes or not at all. Never put documents, message text or
+contact details in `details`: ids, decisions and reasons only.
+"""
+
+import uuid
+from typing import Any
+
+from sqlalchemy.orm import Session
+
+from app.modules.moderation.models import AuditLog
+
+
+class AuditAction:
+    PROFILE_APPROVED = "profile.approved"
+    PROFILE_REJECTED = "profile.rejected"
+    VERIFICATION_ASSIGNED = "verification.assigned"
+    VERIFICATION_APPROVED = "verification.approved"
+    VERIFICATION_REJECTED = "verification.rejected"
+    VERIFICATION_DOCUMENT_VIEWED = "verification.document_viewed"
+    VERIFICATION_DOCUMENTS_PURGED = "verification.documents_purged"
+    REPORT_ASSIGNED = "report.assigned"
+    REPORT_RESOLVED = "report.resolved"
+    REPORT_MESSAGES_VIEWED = "report.messages_viewed"
+    MEMBER_WARNED = "member.warned"
+    MEMBER_SUSPENDED = "member.suspended"
+    MEMBER_REINSTATED = "member.reinstated"
+    ACCOUNT_ERASED = "account.erased"
+
+
+def record(
+    db: Session,
+    actor_id: uuid.UUID | None,
+    action: str,
+    target_type: str,
+    target_id: uuid.UUID | str,
+    details: dict[str, Any] | None = None,
+    ip_address: str | None = None,
+) -> AuditLog:
+    entry = AuditLog(
+        actor_user_id=actor_id,
+        action=action,
+        target_type=target_type,
+        target_id=str(target_id),
+        details=details or {},
+        ip_address=ip_address,
+    )
+    db.add(entry)
+    db.flush()
+    return entry

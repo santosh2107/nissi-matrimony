@@ -47,6 +47,8 @@ from app.modules.chat.schemas import (
 from app.modules.connections import eligibility
 from app.modules.connections.service import ConnectionService
 from app.modules.discovery.service import DiscoveryService
+from app.modules.moderation.categories import require_category
+from app.modules.moderation.models import ReportKind
 from app.modules.profiles.repository import ProfileRepository
 from app.modules.profiles.visibility import prime_relations
 from app.modules.users.models import RoleName, User
@@ -381,6 +383,7 @@ class ChatService:
     ) -> ConversationReport:
         """Members of a conversation may report it even after a block."""
         conversation = self._membership(user, conversation_id)
+        require_category(self.db, data.reason, ReportKind.CONVERSATION)
         reports = ConversationReportRepository(self.db)
         conflict = ConflictException("You have already reported this conversation")
         if reports.open_report(user.id, conversation.id) is not None:

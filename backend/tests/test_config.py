@@ -12,6 +12,7 @@ def make_settings(**overrides: str) -> Settings:
         "DATABASE_URL": "postgresql+psycopg://u:p@db/app",
         "REDIS_URL": "redis://cache:6379/0",
         "JWT_SECRET": "x" * 40,
+        "VERIFICATION_ENCRYPTION_KEY": "y" * 40,
         "EMAIL_PROVIDER": "smtp",
         "SMS_PROVIDER": "disabled",
         "CHAT_ATTACHMENT_SCANNER": "disabled",
@@ -35,6 +36,9 @@ def test_valid_production_settings_are_accepted() -> None:
         {"SMS_PROVIDER": "console"},
         {"EMAIL_PROVIDER": "console"},
         {"CHAT_ATTACHMENT_SCANNER": "none"},
+        {"VERIFICATION_ENCRYPTION_KEY": "short"},
+        {"VERIFICATION_ENCRYPTION_KEY": "local-only-example-document-key-change-me-0123456789"},
+        {"VERIFICATION_ENCRYPTION_KEY": "x" * 40},
     ],
 )
 def test_unsafe_or_unknown_environment_is_rejected(overrides: dict[str, str]) -> None:
