@@ -1,7 +1,10 @@
 """Whether two members may talk, and whether one may see the other's contact.
 
 Chat (Sprint 7) calls `communication_eligibility` before every read and send.
-Membership plans (Sprint 9) add their entitlement here, in one place.
+Membership plans (Sprint 9) are checked here, after privacy, blocks and consent, so
+a payment never opens what another member has not agreed to: sending a message
+needs the `chat` feature (reading what was already said does not), and seeing
+contact details needs `contact_access`.
 """
 
 import uuid
@@ -11,6 +14,8 @@ from enum import StrEnum
 from sqlalchemy.orm import Session
 
 from app.core.exceptions import ForbiddenException
+from app.modules.billing import entitlements
+from app.modules.billing.models import Feature
 from app.modules.profiles.models import Audience, Profile
 from app.modules.profiles.visibility import can_view_contact, relation_between
 from app.modules.users.models import RoleName, User, UserStatus
@@ -23,6 +28,7 @@ class Ineligible(StrEnum):
     BLOCKED = "blocked"
     NOT_CONNECTED = "not_connected"
     NOT_SHARED = "not_shared"
+    PLAN_REQUIRED = "plan_required"
 
 
 @dataclass(frozen=True)
@@ -41,8 +47,11 @@ def _member_available(user: User | None) -> bool:
     return user is not None and user.status == UserStatus.ACTIVE and RoleName.MEMBER in user.roles
 
 
-def communication_eligibility(db: Session, user: User, other_user_id: uuid.UUID) -> Eligibility:
-    """Both active members, neither has blocked the other, and they are connected."""
+def communication_eligibility(
+    db: Session, user: User, other_user_id: uuid.UUID, *, sending: bool = False
+) -> Eligibility:
+    """Both active members, neither has blocked the other, and they are connected.
+    Starting a conversation or sending also needs the `chat` plan feature."""
     if user.status != UserStatus.ACTIVE:
         return Eligibility(Ineligible.ACCOUNT_INACTIVE)
     if RoleName.MEMBER not in user.roles:
@@ -54,16 +63,21 @@ def communication_eligibility(db: Session, user: User, other_user_id: uuid.UUID)
         return Eligibility(Ineligible.BLOCKED)
     if not relation.connected:
         return Eligibility(Ineligible.NOT_CONNECTED)
+    if sending and not entitlements.for_user(db, user.id).has(Feature.CHAT):
+        return Eligibility(Ineligible.PLAN_REQUIRED)
     return ALLOWED
 
 
-def contact_eligibility(viewer: User, profile: Profile) -> Eligibility:
-    """The account's phone and email, as the profile's privacy settings allow."""
-    if can_view_contact(viewer, profile):
-        return ALLOWED
-    if profile.privacy.contact_visibility == Audience.NOBODY:
-        return Eligibility(Ineligible.NOT_SHARED)
-    return Eligibility(Ineligible.NOT_CONNECTED)
+def contact_eligibility(db: Session, viewer: User, profile: Profile) -> Eligibility:
+    """The account's phone and email, as the profile's privacy settings allow, for a
+    member whose plan includes contact access."""
+    if not can_view_contact(viewer, profile):
+        if profile.privacy.contact_visibility == Audience.NOBODY:
+            return Eligibility(Ineligible.NOT_SHARED)
+        return Eligibility(Ineligible.NOT_CONNECTED)
+    if not entitlements.for_user(db, viewer.id).has(Feature.CONTACT_ACCESS):
+        return Eligibility(Ineligible.PLAN_REQUIRED)
+    return ALLOWED
 
 
 MESSAGES = {
@@ -73,6 +87,7 @@ MESSAGES = {
     Ineligible.BLOCKED: "This member is not available",
     Ineligible.NOT_CONNECTED: "You can do this once you are connected",
     Ineligible.NOT_SHARED: "This member does not share contact details",
+    Ineligible.PLAN_REQUIRED: "Upgrade your membership to do this",
 }
 
 

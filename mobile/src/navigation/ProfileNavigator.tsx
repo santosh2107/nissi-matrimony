@@ -13,6 +13,9 @@ import { PreviewScreen } from '../screens/profile/PreviewScreen';
 import { PrivacyScreen } from '../screens/profile/PrivacyScreen';
 import { BlockedMembersScreen } from '../screens/connections/BlockedMembersScreen';
 import { VerificationScreen } from '../screens/profile/VerificationScreen';
+import { CheckoutScreen } from '../screens/premium/CheckoutScreen';
+import { PaymentHistoryScreen } from '../screens/premium/PaymentHistoryScreen';
+import { PremiumScreen } from '../screens/premium/PremiumScreen';
 import { colors } from '../theme';
 import { ProfileStackParamList } from './types';
 
@@ -47,6 +50,9 @@ export function ProfileNavigator() {
       <Stack.Screen name="Privacy" component={PrivacyScreen} />
       <Stack.Screen name="BlockedMembers" component={BlockedMembersScreen} />
       <Stack.Screen name="Verification" component={VerificationScreen} />
+      <Stack.Screen name="Premium" component={PremiumScreen} />
+      <Stack.Screen name="Checkout" component={CheckoutScreen} />
+      <Stack.Screen name="PaymentHistory" component={PaymentHistoryScreen} />
     </Stack.Navigator>
   );
 }

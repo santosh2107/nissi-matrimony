@@ -2,7 +2,13 @@ import { ProfileStackParamList } from '../../navigation/types';
 
 export type StepRoute = Exclude<
   keyof ProfileStackParamList,
-  'ProfileHome' | 'Privacy'
+  | 'ProfileHome'
+  | 'Privacy'
+  | 'BlockedMembers'
+  | 'Verification'
+  | 'Premium'
+  | 'PaymentHistory'
+  | 'Checkout'
 >;
 
 /** The order of first-time profile setup. */

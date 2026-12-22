@@ -181,7 +181,11 @@ def test_like_wildcards_are_literal(client, db_session, viewer):
     assert results(client, headers, education="_") == []
 
 
-def test_income_filter_only_matches_incomes_shown_to_members(client, db_session, viewer):
+def test_income_filter_only_matches_incomes_shown_to_members(
+    client, db_session, viewer, monkeypatch
+):
+    # Membership plans can make this filter premium (see test_billing).
+    monkeypatch.setattr(get_settings(), "advanced_search_filters_csv", "")
     user, headers = viewer
     shown = listed(db_session, income_range="10_to_20_lakh", income_visibility=Audience.ALL_MEMBERS)
     secret = listed(db_session, income_range="10_to_20_lakh")

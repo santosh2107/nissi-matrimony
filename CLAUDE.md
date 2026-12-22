@@ -12,8 +12,9 @@ Redis, Docker Compose. See `docs/architecture.md` for the full picture and
 ## Sprint boundary — read this before adding anything
 
 Work follows the SRS sprint plan, one sprint at a time. `docs/sprint-tracker.md`
-shows the current sprint and the client decisions each one needs. Up to Sprint 8
-(verification and safety) there are **no payments**. Do not add
+shows the current sprint and the client decisions each one needs. Payments arrived
+in Sprint 9; until a real provider is configured, purchases use the `mock`
+provider, which staging and production refuse. Do not add
 business-domain code "while you're in there", and do not begin a sprint until
 the owner has approved the previous one.
 
@@ -48,6 +49,11 @@ the owner has approved the previous one.
 - Record every staff decision with `app/modules/moderation/audit.py`
   (`audit.record`) in the same transaction; `details` holds ids and reasons,
   never documents, messages or contact details. Audit rows cannot be changed.
+- Decide what a member's membership allows only through
+  `app/modules/billing/entitlements.py`; chat and contact add it in
+  `eligibility.py` after privacy and consent. Never unlock anything from the
+  app's report of a payment: only `billing/service.py` activates a plan, after
+  the provider confirms the payment. Payments and invoices cannot be changed.
 - Identity documents are read only through `app/modules/verification/`:
   encrypted at rest, served to verification staff by short-lived signed links,
   never in a member API.

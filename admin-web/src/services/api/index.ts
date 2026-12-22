@@ -51,3 +51,30 @@ export type {
   ReportResolution,
   ReportStatus,
 } from './moderationService';
+export {
+  addPrice,
+  cancelSubscription,
+  createCoupon,
+  createPlan,
+  fetchCoupons,
+  fetchPayments,
+  fetchPlans,
+  formatMoney,
+  refundPayment,
+  setCouponActive,
+  setPriceActive,
+  toPaise,
+  updatePlan,
+} from './billingService';
+export type {
+  AdminPayment,
+  AdminPlan,
+  AdminPlans,
+  AdminPrice,
+  Coupon,
+  CouponInput,
+  Entitlements,
+  PaymentSummary,
+  PlanFeatures,
+  PlanInput,
+} from './billingService';

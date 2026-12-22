@@ -17,7 +17,7 @@ sprint does not start before that.
 | 6 | Connections | Approved | [sprint-06](sprints/sprint-06-connections.md) |
 | 7 | Chat | Approved | [sprint-07](sprints/sprint-07-chat.md) |
 | 8 | Safety | Approved | [sprint-08](sprints/sprint-08-safety.md) |
-| 9 | Payments | Not started | |
+| 9 | Payments | Approved | [sprint-09](sprints/sprint-09-payments.md) |
 | 10 | Dashboard | Not started | |
 | 11 | Admin | Not started | |
 | 12 | Release | Not started | |
@@ -32,11 +32,11 @@ sprint does not start before that.
 | Sprint 5 defaults: factor weights; default must-haves (marital status, religion); the other person's must-haves respected; 10 daily matches (see [sprint-05](sprints/sprint-05-matchmaking.md#defaults-to-confirm)) | To be discussed with the client; the defaults stay until then |
 | Sprint 6 defaults: 10 interests a day; 30 days before resending after a decline; blocks work both ways and end the connection; connections see contact details (see [sprint-06](sprints/sprint-06-connections.md#defaults-to-confirm)) | To be discussed with the client; the defaults stay until then |
 | Sprint 7 defaults: only connections chat; a block closes the chat and its files; online status shown unless turned off; photos and PDFs up to 10 MB; 30 messages a minute (see [sprint-07](sprints/sprint-07-chat.md#defaults-to-confirm)) | To be discussed with the client; the defaults stay until then |
-| What happens to chats when a membership expires | Sprint 9 |
 | Virus scanner for chat attachments (attachments stay `disabled` outside development until then) | Release |
 | Sprint 8 defaults: identity verification optional (no Aadhaar); documents deleted 30 days after the decision; closed accounts erased after 30 days; 3 reporters flag a member; support staff may read a reported conversation's last 50 messages (see [sprint-08](sprints/sprint-08-safety.md#defaults-to-confirm)) | To be discussed with the client; the defaults stay until then |
 | Identity verification provider and legal review of document handling | Release |
-| Plans, prices, renewal, refunds; payment provider and store billing rules | Sprint 9 |
+| Sprint 9 defaults: free tier keeps chat and contact access with 10 interests a day; advanced filters (income, diet, smoking, drinking) are paid; after expiry members read old chats and send only if their tier has chat; renewal of the same plan continues after the current period; refunds by finance staff, a full refund ends the plan; 18% tax included in prices (see [sprint-09](sprints/sprint-09-payments.md#defaults-to-confirm)) | To be discussed with the client; the defaults stay until then |
+| Plans and prices; Razorpay account (keys and webhook secret); whether Android purchases must use Google Play Billing; GST details for invoices | Before taking real payments |
 
 ## Client decisions made
 
@@ -53,3 +53,4 @@ sprint does not start before that.
 | 22 December 2026 | Sprint 6 approved; its defaults stay as built until they are discussed with the client |
 | 22 December 2026 | Sprint 7 approved; its defaults stay as built until they are discussed with the client |
 | 22 December 2026 | Sprint 8 approved; its defaults stay as built until they are discussed with the client |
+| 22 December 2026 | Sprint 9 approved; its defaults stay as built until they are discussed with the client |

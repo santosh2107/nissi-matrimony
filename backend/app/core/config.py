@@ -16,6 +16,12 @@ MATCH_MUST_HAVE_CHOICES = (
     "diet",
 )
 EXAMPLE_SECRET_PREFIX = "local-only-"
+# Yes/no plan features the free tier may be given (billing.models.Feature).
+FREE_FEATURE_CHOICES = ("advanced_search", "visibility_boost", "chat", "contact_access")
+
+
+def _csv(value: str) -> list[str]:
+    return [item.strip() for item in value.split(",") if item.strip()]
 
 
 class Settings(BaseSettings):
@@ -205,6 +211,54 @@ class Settings(BaseSettings):
     # A closed account's data is erased this many days after the request.
     account_erasure_after_days: int = Field(default=30, ge=0, alias="ACCOUNT_ERASURE_AFTER_DAYS")
 
+    # --- Membership plans and payments (Sprint 9) ---
+    # Paid plans and their prices are set by staff in the admin panel. The free tier is
+    # configured here: its daily interests are INTEREST_DAILY_LIMIT, and it gets the
+    # yes/no features listed in FREE_PLAN_FEATURES.
+    free_plan_features_csv: str = Field(default="chat,contact_access", alias="FREE_PLAN_FEATURES")
+    # Search filters that need the advanced_search feature.
+    advanced_search_filters_csv: str = Field(
+        default="income_ranges,diets,smoking,drinking", alias="ADVANCED_SEARCH_FILTERS"
+    )
+    # Durations, in months, that staff may price a plan for.
+    plan_durations_csv: str = Field(default="1,3,12", alias="PLAN_DURATIONS")
+    # "mock" is a development mock that pretends to take payments and is refused when
+    # deployed; "disabled" turns purchases off.
+    payment_provider: Literal["mock", "razorpay", "disabled"] = Field(
+        default="mock", alias="PAYMENT_PROVIDER"
+    )
+    payment_currency: str = Field(
+        default="INR", min_length=3, max_length=3, alias="PAYMENT_CURRENCY"
+    )
+    # The provider's smallest charge (Razorpay: 100 paise). A coupon cannot go below it.
+    payment_min_amount_paise: int = Field(default=100, ge=1, alias="PAYMENT_MIN_AMOUNT_PAISE")
+    payment_order_ttl_minutes: int = Field(default=30, ge=1, alias="PAYMENT_ORDER_TTL_MINUTES")
+    payment_orders_per_hour: int = Field(default=10, ge=1, alias="PAYMENT_ORDERS_PER_HOUR")
+    razorpay_key_id: str = Field(default="", alias="RAZORPAY_KEY_ID")
+    razorpay_key_secret: SecretStr = Field(default=SecretStr(""), alias="RAZORPAY_KEY_SECRET")
+    razorpay_webhook_secret: SecretStr = Field(
+        default=SecretStr(""), alias="RAZORPAY_WEBHOOK_SECRET"
+    )
+    razorpay_api_base: str = Field(default="https://api.razorpay.com/v1", alias="RAZORPAY_API_BASE")
+    payment_provider_timeout_seconds: int = Field(
+        default=15, ge=1, alias="PAYMENT_PROVIDER_TIMEOUT_SECONDS"
+    )
+    invoice_prefix: str = Field(default="NM-INV", alias="INVOICE_PREFIX")
+    # Prices include this tax; invoices show the tax part.
+    invoice_tax_percent: int = Field(default=18, ge=0, le=100, alias="INVOICE_TAX_PERCENT")
+
+    @property
+    def free_plan_features(self) -> list[str]:
+        return _csv(self.free_plan_features_csv)
+
+    @property
+    def advanced_search_filters(self) -> list[str]:
+        return _csv(self.advanced_search_filters_csv)
+
+    @property
+    def plan_durations(self) -> list[int]:
+        return [int(item) for item in _csv(self.plan_durations_csv)]
+
     @property
     def match_default_must_have(self) -> list[str]:
         return [
@@ -228,7 +282,30 @@ class Settings(BaseSettings):
             raise ValueError(
                 f"MATCH_DEFAULT_MUST_HAVE has unknown entries: {', '.join(sorted(unknown))}"
             )
+        unknown = set(self.free_plan_features) - set(FREE_FEATURE_CHOICES)
+        if unknown:
+            raise ValueError(
+                f"FREE_PLAN_FEATURES has unknown entries: {', '.join(sorted(unknown))}"
+            )
+        if not self.plan_durations_csv.replace(",", "").replace(" ", "").isdigit() or any(
+            months < 1 for months in self.plan_durations
+        ):
+            raise ValueError("PLAN_DURATIONS must list whole months, such as 1,3,12")
+        if self.payment_provider == "razorpay" and not (
+            self.razorpay_key_id
+            and self.razorpay_key_secret.get_secret_value()
+            and self.razorpay_webhook_secret.get_secret_value()
+        ):
+            raise ValueError(
+                "PAYMENT_PROVIDER=razorpay needs RAZORPAY_KEY_ID, RAZORPAY_KEY_SECRET and "
+                "RAZORPAY_WEBHOOK_SECRET"
+            )
         if self.is_deployed:
+            if self.payment_provider == "mock":
+                raise ValueError(
+                    "PAYMENT_PROVIDER=mock is a development mock; configure a real provider "
+                    "or set it to disabled in staging and production"
+                )
             if self.debug:
                 raise ValueError("APP_DEBUG must be false in staging and production")
             if not self.cors_allow_origins or "*" in self.cors_allow_origins:

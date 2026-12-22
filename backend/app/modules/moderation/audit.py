@@ -28,6 +28,14 @@ class AuditAction:
     MEMBER_SUSPENDED = "member.suspended"
     MEMBER_REINSTATED = "member.reinstated"
     ACCOUNT_ERASED = "account.erased"
+    PLAN_CREATED = "plan.created"
+    PLAN_UPDATED = "plan.updated"
+    PLAN_PRICE_ADDED = "plan.price_added"
+    PLAN_PRICE_UPDATED = "plan.price_updated"
+    COUPON_CREATED = "coupon.created"
+    COUPON_UPDATED = "coupon.updated"
+    PAYMENT_REFUNDED = "payment.refunded"
+    SUBSCRIPTION_CANCELLED = "subscription.cancelled"
 
 
 def record(

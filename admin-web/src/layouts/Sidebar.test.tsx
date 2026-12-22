@@ -26,11 +26,15 @@ describe('role-based navigation', () => {
     const { unmount } = render(
       withRoles(['verification_staff'], <Sidebar isOpen onNavigate={() => {}} />),
     );
-    expect(links()).toEqual(['Dashboard', 'Profiles', 'Verification', 'Subscriptions', 'Settings']);
+    expect(links()).toEqual(['Dashboard', 'Profiles', 'Verification', 'Settings']);
     unmount();
 
-    render(withRoles(['support_staff'], <Sidebar isOpen onNavigate={() => {}} />));
-    expect(links()).toEqual(['Dashboard', 'Reports', 'Subscriptions', 'Settings']);
+    const support = render(withRoles(['support_staff'], <Sidebar isOpen onNavigate={() => {}} />));
+    expect(links()).toEqual(['Dashboard', 'Reports', 'Settings']);
+    support.unmount();
+
+    render(withRoles(['finance_staff'], <Sidebar isOpen onNavigate={() => {}} />));
+    expect(links()).toEqual(['Dashboard', 'Plans', 'Payments', 'Coupons', 'Settings']);
   });
 
   it('a super admin sees everything, including the audit log', () => {

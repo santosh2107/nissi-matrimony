@@ -24,6 +24,7 @@ code). This page covers what the generated reference does not.
 | `NOT_CONNECTED`, `NOT_SHARED` | 403 | Contact details or chat: not connected, or the member shares contact with nobody |
 | `MEMBER_UNAVAILABLE` | 403 | Chat: the other member is suspended, deleted or blocked (a block is not revealed) |
 | `ATTACHMENTS_DISABLED` | 403 | Chat attachments are turned off (`CHAT_ATTACHMENT_SCANNER=disabled`) |
+| `PLAN_REQUIRED` | 403 | The member's membership does not include this (advanced filters, chat, contact access) |
 | `VERIFICATION_LIMIT_REACHED` | 403 | The member submitted `VERIFICATION_SUBMISSIONS_PER_DAY` documents in the last 24 hours |
 | `CONFLICT` | 409 | An account with this identifier already exists |
 | `REGISTRATION_REQUIRED` | 409 | First Google sign-in: repeat with `registration` |
@@ -111,11 +112,29 @@ code). This page covers what the generated reference does not.
 | POST | `/admin/members/{user_id}/warn`, `/suspend`, `/reinstate` | Support staff: with a `reason`. Suspending signs the member out everywhere and closes their chat connections. Staff accounts are not handled here |
 | GET | `/admin/deletion-requests?status=pending\|erased` | Support staff: closed accounts and when their data is erased |
 | GET | `/admin/audit-logs?action=&target_type=&target_id=&actor=&page=` | Super admin: the audit log, newest first |
+| GET | `/plans` | Plans on sale with their prices, what the free tier includes, and which search filters need `advanced_search` |
+| GET | `/subscriptions/me` | The member's entitlements now, current and upcoming memberships, and past ones |
+| POST | `/payments/orders` | `{plan_price_id, coupon_code?}`. The server prices the order and opens it with the provider; returns `provider_order_id` (and `provider_key` for Razorpay checkout) |
+| GET | `/payments/orders/{id}` | Order status: `paid` (with the membership), `pending` or `failed` |
+| POST | `/payments/orders/{id}/mock-checkout` | Development only (`PAYMENT_PROVIDER=mock`): stands in for the provider's page, returns a signed result. 404 when deployed |
+| POST | `/payments/verify` | `{order_id, provider_payment_id, signature}` from checkout. Checked with the provider before anything unlocks; repeating it changes nothing |
+| GET | `/payments/history`, `/payments/{id}/invoice` | The member's payments with refunds, and an invoice |
+| POST | `/webhooks/{provider}` | Provider events (`razorpay`, or `mock` locally). No sign-in: the body's signature is checked (`X-Razorpay-Signature`, event id in `X-Razorpay-Event-Id`). Each event is applied once; a repeat returns `outcome: duplicate` |
+| GET, POST | `/admin/plans` | Finance: plans with all prices and the free tier; create a plan (starts switched off) |
+| PATCH | `/admin/plans/{id}` | Finance: name, description, order, on sale, features. Members who bought keep their features |
+| POST | `/admin/plans/{id}/prices` | Finance: a price for a duration in `PLAN_DURATIONS`; it replaces the current one, which stays on record |
+| PATCH | `/admin/plans/prices/{id}` | Finance: switch a price off or back on |
+| GET, POST, PATCH | `/admin/coupons`, `/admin/coupons/{id}` | Finance: coupons (percent or amount off, optional plan, use limit, end date); switch on or off |
+| GET | `/admin/payments?start=&end=&page=` | Finance: payments in a period; `meta.summary` totals collected, refunded and net |
+| GET | `/admin/payments/orders?status=` | Finance: orders, including unpaid and failed ones |
+| GET | `/admin/payments/{id}/invoice` | Finance: any invoice |
+| POST | `/admin/payments/{id}/refunds` | Finance: `{amount_paise?, reason, end_subscription}`. Refunds through the provider up to what is left; a full refund ends the membership |
+| POST | `/admin/subscriptions/{id}/cancel` | Finance: end a membership now without a refund, with a reason |
 
 Profile endpoints require the member role; `/admin/profiles` and
 `/admin/verification` require `super_admin` or `verification_staff`;
 `/admin/reports`, `/admin/members` and `/admin/deletion-requests` require
-`super_admin` or `support_staff`; `/admin/audit-logs` requires `super_admin`. A member's profile is always found from
+`super_admin` or `support_staff`; `/admin/audit-logs` requires `super_admin`; `/admin/plans`, `/admin/coupons`, `/admin/payments` and `/admin/subscriptions` require `super_admin` or `finance_staff`. A member's profile is always found from
 the signed-in account: no endpoint takes another member's profile ID.
 
 ### Discovery
@@ -213,6 +232,28 @@ once. Must-have names are `age`, `height`, `marital_status`, `religion`,
 - Closed accounts are erased `ACCOUNT_ERASURE_AFTER_DAYS` (30) after the
   request by `python -m app.modules.moderation.retention`, which also deletes
   expired documents. Run it daily.
+
+### Plans and payments
+
+- Money is in paise (`amount_paise`). Prices include tax; invoices show the
+  `INVOICE_TAX_PERCENT` (18%) part.
+- Entitlements: `advanced_search`, `visibility_boost`, `chat`,
+  `contact_access` and `interests_per_day` (0 = no limit). The free tier is
+  `FREE_PLAN_FEATURES` plus `INTEREST_DAILY_LIMIT`; a paid membership adds to
+  it and never takes anything away. Plans never override privacy or consent:
+  contact details still need the other member's privacy setting, and chat
+  still needs a connection.
+- Sending a message or starting a conversation needs `chat`; reading old
+  messages does not. Contact details need `contact_access`. Filters in
+  `ADVANCED_SEARCH_FILTERS` need `advanced_search` (search and saved
+  searches). Members with `visibility_boost` come first in the newest-first
+  search order.
+- A membership is valid from `starts_at` until `ends_at`. Buying the same plan
+  again starts after the current period ends; a different plan starts at once.
+- Only a payment the provider confirms (captured, for the order's amount and
+  currency) activates a membership, once per order. A forged signature, a
+  failed or pending payment, a wrong amount or a repeated event unlocks
+  nothing.
 
 ### Photo links
 

@@ -13,3 +13,5 @@ phonenumbers==9.0.46
 pyjwt[crypto]==2.15.1
 pillow==13.0.0
 python-multipart==0.0.37
+# Calls the payment provider's API.
+httpx==0.28.1

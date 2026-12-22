@@ -2,6 +2,7 @@ import { NavLink } from "react-router-dom";
 import logo from "../assets/logo.png";
 import {
   AUDITOR_ROLES,
+  FINANCE_ROLES,
   hasAnyRole,
   MODERATOR_ROLES,
   REVIEWER_ROLES,
@@ -23,7 +24,9 @@ const NAV_ITEMS: NavItem[] = [
   { label: "Verification", to: "/verification", roles: REVIEWER_ROLES },
   { label: "Reports", to: "/reports", roles: MODERATOR_ROLES },
   { label: "Audit log", to: "/audit-log", roles: AUDITOR_ROLES },
-  { label: "Subscriptions", to: "/subscriptions" },
+  { label: "Plans", to: "/plans", roles: FINANCE_ROLES },
+  { label: "Payments", to: "/payments", roles: FINANCE_ROLES },
+  { label: "Coupons", to: "/coupons", roles: FINANCE_ROLES },
   { label: "Settings", to: "/settings" },
 ];
 

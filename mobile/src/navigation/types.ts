@@ -26,6 +26,9 @@ export type ProfileStackParamList = {
   // Same params as the steps, so one navigate call can open any of these screens.
   BlockedMembers: Step;
   Verification: Step;
+  Premium: Step;
+  PaymentHistory: Step;
+  Checkout: { planName: string; priceId: string };
 };
 
 /** Another member's profile; opened from Home, Discover and Interests. */

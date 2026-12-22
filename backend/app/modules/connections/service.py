@@ -14,6 +14,7 @@ from app.core.exceptions import (
     ValidationException,
 )
 from app.db.base import utc_now
+from app.modules.billing import entitlements
 from app.modules.connections import eligibility
 from app.modules.connections.models import (
     Connection,
@@ -96,8 +97,12 @@ class ConnectionService:
 
     # --- Sending interests -------------------------------------------------------------
 
+    def _daily_limit(self, viewer: User) -> int:
+        """Interests the member's plan allows in 24 hours; 0 means no limit."""
+        return entitlements.for_user(self.db, viewer.id).interests_per_day
+
     def _left_today(self, viewer: User, now: datetime) -> int | None:
-        limit = get_settings().interest_daily_limit
+        limit = self._daily_limit(viewer)
         if limit == 0:
             return None
         return max(0, limit - self.interests.sent_since(viewer.id, now - DAY))
@@ -161,7 +166,7 @@ class ConnectionService:
                 f"This member declined your interest. You can send another {days} days after that"
             )
         if blocker == InterestBlocker.DAILY_LIMIT:
-            limit = get_settings().interest_daily_limit
+            limit = self._daily_limit(viewer)
             raise ForbiddenException(
                 f"You can send up to {limit} interests in 24 hours", code="INTEREST_LIMIT_REACHED"
             )
@@ -283,7 +288,7 @@ class ConnectionService:
 
     def contact(self, viewer: User, profile_id: uuid.UUID) -> ContactRead:
         target = self._other(viewer, profile_id)
-        eligibility.require(eligibility.contact_eligibility(viewer, target))
+        eligibility.require(eligibility.contact_eligibility(self.db, viewer, target))
         return ContactRead(phone=target.user.phone, email=target.user.email)
 
     # --- Shortlist ---------------------------------------------------------------------

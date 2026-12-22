@@ -32,3 +32,5 @@ export { ChatSocket, chatSocketUrl } from './chatSocket';
 export type * from './chatTypes';
 export { verificationService } from './verificationService';
 export type * from './verificationTypes';
+export { billingService, durationLabel, formatMoney } from './billingService';
+export type * from './billingTypes';

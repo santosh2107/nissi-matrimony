@@ -2,6 +2,7 @@ from fastapi import APIRouter
 
 from app.api.v1.endpoints import health
 from app.modules.auth.router import router as auth_router
+from app.modules.billing import router as billing
 from app.modules.chat import router as chat
 from app.modules.connections import router as connections
 from app.modules.discovery.router import profile_router as discovery_profile_router
@@ -60,4 +61,20 @@ api_router.include_router(
 )
 api_router.include_router(
     moderation.audit_router, prefix="/admin/audit-logs", tags=["admin: audit"]
+)
+api_router.include_router(billing.plans_router, prefix="/plans", tags=["billing"])
+api_router.include_router(billing.subscriptions_router, prefix="/subscriptions", tags=["billing"])
+api_router.include_router(billing.payments_router, prefix="/payments", tags=["billing"])
+api_router.include_router(billing.webhooks_router, prefix="/webhooks", tags=["billing"])
+api_router.include_router(
+    billing.admin_plans_router, prefix="/admin/plans", tags=["admin: billing"]
+)
+api_router.include_router(
+    billing.admin_coupons_router, prefix="/admin/coupons", tags=["admin: billing"]
+)
+api_router.include_router(
+    billing.admin_payments_router, prefix="/admin/payments", tags=["admin: billing"]
+)
+api_router.include_router(
+    billing.admin_subscriptions_router, prefix="/admin/subscriptions", tags=["admin: billing"]
 )

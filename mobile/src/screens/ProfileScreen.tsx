@@ -131,6 +131,20 @@ export function ProfileScreen({ navigation }: Props) {
         </Card>
 
         <AppText variant="overline" color={colors.textSecondary}>
+          MEMBERSHIP
+        </AppText>
+        <Card style={styles.list}>
+          <ListItem
+            label="Premium plans"
+            onPress={() => navigation.navigate('Premium')}
+          />
+          <ListItem
+            label="Payment history"
+            onPress={() => navigation.navigate('PaymentHistory')}
+          />
+        </Card>
+
+        <AppText variant="overline" color={colors.textSecondary}>
           SAFETY
         </AppText>
         <Card style={styles.list}>

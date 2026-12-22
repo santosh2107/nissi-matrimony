@@ -243,7 +243,8 @@ def connect(client, his, hers, her: Profile) -> None:
     ok(answer(client, hers, ok(send(client, his, her))["id"], "accept"))
 
 
-def test_connections_see_what_is_shared_with_connections(client, db_session, couple):
+def test_connections_see_what_is_shared_with_connections(client, db_session, couple, monkeypatch):
+    monkeypatch.setattr(get_settings(), "advanced_search_filters_csv", "")
     (him, his), (her, hers) = couple
     her.user.phone = "+919800000001"
     her.privacy.photo_visibility = Audience.CONNECTIONS

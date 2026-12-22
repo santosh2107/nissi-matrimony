@@ -58,9 +58,9 @@ app/
 │   ├── connections/   # interests, connections, shortlist, blocks, reports; eligibility.py for chat and contact
 │   ├── chat/          # conversations, messages, receipts, attachments; realtime.py (Redis Pub/Sub, presence)
 │   ├── verification/  # identity documents: encrypted storage, staff review, signed links, retention
-│   └── moderation/    # report categories and queue, warnings, suspension, audit.py, retention.py (daily job)
-└── (future) modules/
-    └── payments/       # not yet implemented
+│   ├── moderation/    # report categories and queue, warnings, suspension, audit.py, retention.py (daily job)
+│   └── billing/       # plans, orders, payments, invoices, refunds, coupons; entitlements.py decides
+│                      # what a membership allows; providers.py (Razorpay, development mock)
 ```
 
 Each future domain module follows the same internal shape: `models.py`,
@@ -124,22 +124,34 @@ src/
 ├── layouts/      DashboardLayout (+ Sidebar, Topbar) — the shell every page renders inside
 ├── pages/        Dashboard, Login, profiles/ (approval queue and review), verification/
 │                 (identity queue and review), reports/ (report queue and decisions),
-│                 audit/ (audit log), ComingSoon
+│                 audit/ (audit log), billing/ (plans, payments and refunds, coupons),
+│                 ComingSoon
 └── services/api/ same apiClient/error-normalization pattern as mobile
 ```
 
 The sidebar and routes follow the staff member's roles (`auth/roles.ts`):
 verification staff see Profiles and Verification, support staff see Reports,
-super admins see everything including the Audit log. This only shapes the
-page; the API checks every request. Subscriptions and Settings route to a
-shared `ComingSoon` placeholder until their sprints land.
+finance staff see Plans, Payments and Coupons, super admins see everything
+including the Audit log. This only shapes the page; the API checks every
+request. Settings routes to a shared `ComingSoon` placeholder until its sprint
+lands.
 
-## Future-sprint domain boundaries (not yet implemented)
+## Payments
 
-- **payments** — subscriptions, billing
+A purchase is priced on the server: the app sends only the plan price's id and
+an optional coupon. The server opens an order with the provider; the app pays
+on the provider's page and sends back the result; the server checks the
+signature with its secret, asks the provider for the payment's status and
+amount, and only then records the payment, starts the membership and issues
+the invoice, in one transaction that locks the order. The provider's signed
+webhook does the same; whichever arrives second finds the order paid and
+changes nothing. Webhook events are stored once by their event id.
 
-Each will land as its own backend module plus the corresponding mobile
-screens/admin pages, per `docs/sprints/`.
+Entitlements (`billing/entitlements.py`) are the free tier from configuration
+plus every valid paid membership; they are separate from roles. Nothing has to
+run for a membership to expire: validity is checked when it is used. Payments
+and invoices are protected by a database trigger; erasing an account only
+clears their link to it.
 
 ## Brand
 

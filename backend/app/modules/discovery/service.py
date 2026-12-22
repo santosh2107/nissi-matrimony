@@ -8,6 +8,7 @@ from sqlalchemy.orm import Session
 from app.core.config import get_settings
 from app.core.exceptions import ConflictException, NotFoundException, ValidationException
 from app.db.base import utc_now
+from app.modules.billing import entitlements
 from app.modules.discovery.models import SavedSearch, SearchHistory
 from app.modules.discovery.repository import (
     DiscoveryRepository,
@@ -92,10 +93,15 @@ class DiscoveryService:
         *,
         remember: bool = False,
     ) -> tuple[list[Profile], int]:
+        entitlements.require_search_filters(self.db, viewer.id, filters)
         if remember and not filters.is_empty():
             self._remember(viewer, filters)
         conditions = [*self.base_conditions(viewer), *self.filter_conditions(viewer, filters)]
-        return self._page(conditions, ORDERS[sort], page, page_size)
+        order = ORDERS[sort]
+        if sort == SortOrder.NEWEST:
+            # Members whose plan includes a visibility boost come first.
+            order = (entitlements.boosted(Profile.user_id).desc(), *order)
+        return self._page(conditions, order, page, page_size)
 
     def new_profiles(self, viewer: User, page: int, page_size: int) -> tuple[list[Profile], int]:
         days = get_settings().discovery_new_profile_days
@@ -248,6 +254,7 @@ class DiscoveryService:
         limit = get_settings().saved_searches_max
         if repository.count_for(viewer.id) >= limit:
             raise ValidationException(f"You can keep up to {limit} saved searches")
+        entitlements.require_search_filters(self.db, viewer.id, data.filters)
         self._check_name(viewer, data.name, None)
         saved = repository.add(
             SavedSearch(
@@ -263,6 +270,7 @@ class DiscoveryService:
         self, viewer: User, search_id: uuid.UUID, data: SavedSearchWrite
     ) -> SavedSearch:
         saved = self._owned(viewer, search_id)
+        entitlements.require_search_filters(self.db, viewer.id, data.filters)
         self._check_name(viewer, data.name, saved.id)
         saved.name = data.name
         saved.filters = data.filters.model_dump(mode="json", exclude_defaults=True)

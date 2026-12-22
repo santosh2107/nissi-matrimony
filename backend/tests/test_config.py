@@ -16,6 +16,7 @@ def make_settings(**overrides: str) -> Settings:
         "EMAIL_PROVIDER": "smtp",
         "SMS_PROVIDER": "disabled",
         "CHAT_ATTACHMENT_SCANNER": "disabled",
+        "PAYMENT_PROVIDER": "disabled",
     }
     return Settings(_env_file=None, **(values | overrides))
 
@@ -36,6 +37,7 @@ def test_valid_production_settings_are_accepted() -> None:
         {"SMS_PROVIDER": "console"},
         {"EMAIL_PROVIDER": "console"},
         {"CHAT_ATTACHMENT_SCANNER": "none"},
+        {"PAYMENT_PROVIDER": "mock"},
         {"VERIFICATION_ENCRYPTION_KEY": "short"},
         {"VERIFICATION_ENCRYPTION_KEY": "local-only-example-document-key-change-me-0123456789"},
         {"VERIFICATION_ENCRYPTION_KEY": "x" * 40},

@@ -78,13 +78,16 @@ class ChatService:
             raise NotFoundException("Conversation not found")
         return conversation
 
-    def conversation_for(self, user: User, conversation_id: uuid.UUID) -> Conversation:
-        """A conversation the user may read and write in now: checked on every action,
-        so a block, suspension or ended connection stops it at once."""
+    def conversation_for(
+        self, user: User, conversation_id: uuid.UUID, *, sending: bool = False
+    ) -> Conversation:
+        """A conversation the user may use now: checked on every action, so a block,
+        suspension or ended connection stops it at once. `sending` also needs the plan's
+        chat feature."""
         conversation = self._membership(user, conversation_id)
         eligibility.require(
             eligibility.communication_eligibility(
-                self.db, user, self.other_member(conversation, user.id)
+                self.db, user, self.other_member(conversation, user.id), sending=sending
             )
         )
         return conversation
@@ -93,7 +96,9 @@ class ChatService:
         profile = DiscoveryService(self.db).get_visible(user, profile_id)
         if profile.user_id == user.id:
             raise ValidationException("This is your own profile")
-        eligibility.require(eligibility.communication_eligibility(self.db, user, profile.user_id))
+        eligibility.require(
+            eligibility.communication_eligibility(self.db, user, profile.user_id, sending=True)
+        )
         conversation = self.conversations.open_between(user.id, profile.user_id)
         self.db.commit()
         return conversation
@@ -108,7 +113,7 @@ class ChatService:
         existing = self.messages.by_client_id(user.id, data.client_message_id)
         if existing is not None:
             return self._repeat(existing, conversation_id), False
-        conversation = self.conversation_for(user, conversation_id)
+        conversation = self.conversation_for(user, conversation_id, sending=True)
         settings = get_settings()
         enforce_rate_limit(
             self.redis,
@@ -421,7 +426,7 @@ class ChatService:
         storage: MediaStorage,
     ) -> MessageAttachment:
         scanner = attachments.get_scanner()
-        conversation = self.conversation_for(user, conversation_id)
+        conversation = self.conversation_for(user, conversation_id, sending=True)
         settings = get_settings()
         enforce_rate_limit(
             self.redis,
