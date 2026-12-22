@@ -9,6 +9,7 @@
   border-radius: 12px;
   padding: 20px;
   max-width: 480px;
+  margin-top: 24px;
 }
 
 .dashboard__status {
@@ -22,4 +23,37 @@
 
 .dashboard__status--error {
   color: var(--color-error);
+}
+
+.dashboard__heading {
+  margin: 24px 0 12px;
+  font-size: 16px;
+}
+
+.dashboard__grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+  gap: 12px;
+  max-width: 1100px;
+  margin-bottom: 8px;
+}
+
+.dashboard__figure {
+  display: grid;
+  gap: 4px;
+  padding: 16px;
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: 12px;
+}
+
+.dashboard__label,
+.dashboard__hint {
+  font-size: 13px;
+  color: var(--color-text-secondary);
+}
+
+.dashboard__value {
+  font-size: 24px;
+  color: var(--color-primary);
 }

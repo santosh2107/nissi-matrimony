@@ -10,6 +10,7 @@ export type StepRoute = Exclude<
   | 'PaymentHistory'
   | 'NotificationSettings'
   | 'Checkout'
+  | 'InfoPage'
 >;
 
 /** The order of first-time profile setup. */

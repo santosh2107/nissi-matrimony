@@ -274,6 +274,14 @@ class Settings(BaseSettings):
     # The dashboard counts profile views over this many days.
     dashboard_views_days: int = Field(default=30, ge=1, alias="DASHBOARD_VIEWS_DAYS")
 
+    # --- Admin portal (Sprint 11) ---
+    # "Active members" on the staff dashboard: signed in within this many days.
+    analytics_active_days: int = Field(default=30, ge=1, alias="ANALYTICS_ACTIVE_DAYS")
+    # A CSV export stops at this many rows; narrow the dates for more.
+    export_max_rows: int = Field(default=50_000, ge=1, alias="EXPORT_MAX_ROWS")
+    # Members told per transaction when a push campaign is sent.
+    campaign_send_batch: int = Field(default=500, ge=1, alias="CAMPAIGN_SEND_BATCH")
+
     @property
     def notify_email_default_kinds(self) -> list[str]:
         return _csv(self.notify_email_default_kinds_csv)

@@ -14,6 +14,12 @@ export interface StaffAuthValue {
 
 export const StaffAuthContext = createContext<StaffAuthValue | null>(null);
 
+/** The signed-in staff member's roles; empty while signed out. */
+export function useStaffRoles(): string[] {
+  const { state } = useStaffAuth();
+  return state.status === 'signedIn' ? state.user.roles : [];
+}
+
 export function useStaffAuth(): StaffAuthValue {
   const value = useContext(StaffAuthContext);
   if (!value) {

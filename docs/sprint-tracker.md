@@ -19,7 +19,7 @@ sprint does not start before that.
 | 8 | Safety | Approved | [sprint-08](sprints/sprint-08-safety.md) |
 | 9 | Payments | Approved | [sprint-09](sprints/sprint-09-payments.md) |
 | 10 | Dashboard | Approved | [sprint-10](sprints/sprint-10-notifications.md) |
-| 11 | Admin | Not started | |
+| 11 | Admin | Approved | [sprint-11](sprints/sprint-11-admin.md) |
 | 12 | Release | Not started | |
 
 ## Client decisions needed
@@ -39,6 +39,8 @@ sprint does not start before that.
 | Plans and prices; Razorpay account (keys and webhook secret); whether Android purchases must use Google Play Billing; GST details for invoices | Before taking real payments |
 | Sprint 10 defaults: in-app and push on for every kind, email on for verification, payment and membership ending; profile views told anonymously once a day; messages in one chat make one notice until read; expiry reminder 3 days before; dashboard views over 30 days (see [sprint-10](sprints/sprint-10-notifications.md#defaults-to-confirm)) | To be discussed with the client; the defaults stay until then |
 | Firebase project for push notifications (FCM service account and the app's Firebase setup) | Before pushes reach phones |
+| Sprint 11 defaults: support staff manage banners, pages and campaigns, only super admins manage master lists, settings and staff; exports leave out names and contact details; 50 000 rows per export; "active" means the last 30 days; starter master lists are placeholders; banners are text only (see [sprint-11](sprints/sprint-11-admin.md#defaults-to-confirm)) | To be discussed with the client; the defaults stay until then |
+| The client's master lists, page text (Terms of use, Privacy policy, About us, FAQs) and support email and phone | Release |
 
 ## Client decisions made
 
@@ -57,3 +59,4 @@ sprint does not start before that.
 | 22 December 2026 | Sprint 8 approved; its defaults stay as built until they are discussed with the client |
 | 22 December 2026 | Sprint 9 approved; its defaults stay as built until they are discussed with the client |
 | 22 December 2026 | Sprint 10 approved; its defaults stay as built until they are discussed with the client |
+| 22 December 2026 | Sprint 11 approved; its defaults stay as built until they are discussed with the client |

@@ -1,0 +1,39 @@
+.confirm__backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 50;
+  display: grid;
+  place-items: center;
+  padding: 16px;
+  background: var(--color-overlay);
+}
+
+.confirm__dialog {
+  display: grid;
+  gap: 12px;
+  width: min(440px, 100%);
+  padding: 20px;
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: 12px;
+}
+
+.confirm__dialog h2 {
+  margin: 0;
+  font-size: 18px;
+}
+
+.confirm__message {
+  color: var(--color-text-secondary);
+}
+
+.confirm__danger {
+  color: var(--color-error);
+  border-color: var(--color-error);
+}
+
+.confirm__danger--solid {
+  color: var(--color-surface);
+  background: var(--color-error);
+  border-color: var(--color-error);
+}

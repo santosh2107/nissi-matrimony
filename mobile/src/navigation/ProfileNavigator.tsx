@@ -16,6 +16,7 @@ import { VerificationScreen } from '../screens/profile/VerificationScreen';
 import { CheckoutScreen } from '../screens/premium/CheckoutScreen';
 import { PaymentHistoryScreen } from '../screens/premium/PaymentHistoryScreen';
 import { NotificationSettingsScreen } from '../screens/profile/NotificationSettingsScreen';
+import { InfoPageScreen } from '../screens/profile/InfoPageScreen';
 import { PremiumScreen } from '../screens/premium/PremiumScreen';
 import { colors } from '../theme';
 import { ProfileStackParamList } from './types';
@@ -58,6 +59,7 @@ export function ProfileNavigator() {
         name="NotificationSettings"
         component={NotificationSettingsScreen}
       />
+      <Stack.Screen name="InfoPage" component={InfoPageScreen} />
     </Stack.Navigator>
   );
 }

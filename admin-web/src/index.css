@@ -19,6 +19,9 @@
   --color-warning: #c77a12;
   --color-error: #c0392b;
 
+  /* Behind a dialog: the text colour at 45% opacity. */
+  --color-overlay: rgb(43 15 39 / 45%);
+
   --font-sans: system-ui, 'Segoe UI', Roboto, sans-serif;
 
   color-scheme: light;

@@ -15,7 +15,8 @@ Work follows the SRS sprint plan, one sprint at a time. `docs/sprint-tracker.md`
 shows the current sprint and the client decisions each one needs. Payments arrived
 in Sprint 9; until a real provider is configured, purchases use the `mock`
 provider, which staging and production refuse. Notifications arrived in
-Sprint 10; pushes use the `console` mock until a Firebase project exists. Do not add
+Sprint 10; pushes use the `console` mock until a Firebase project exists. The admin panel
+arrived in Sprint 11. Do not add
 business-domain code "while you're in there", and do not begin a sprint until
 the owner has approved the previous one.
 
@@ -59,6 +60,10 @@ the owner has approved the previous one.
   after the commit (ids only) and handling it in
   `app/modules/notifications/handlers.py`, with a dedupe key. Notices never
   carry names, message text, contact details or documents.
+- Admin endpoints check a permission from `app/modules/admin/permissions.py`
+  (`require_permission`), not a list of roles. A setting staff may change is
+  declared in `app/modules/platform/registry.py` with its type and limits;
+  never put a secret there.
 - Identity documents are read only through `app/modules/verification/`:
   encrypted at rest, served to verification staff by short-lived signed links,
   never in a member API.

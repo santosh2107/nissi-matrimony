@@ -39,3 +39,5 @@ export {
   NOTIFICATIONS_PER_PAGE,
 } from './notificationService';
 export type * from './notificationTypes';
+export { contentService } from './contentService';
+export type * from './contentTypes';

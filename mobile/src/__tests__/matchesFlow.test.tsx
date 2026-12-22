@@ -187,15 +187,23 @@ test('matches show their score, and a profile explains it and takes feedback', a
 });
 
 test('no matches suggests widening preferences; a failure can be retried', async () => {
-  const get = jest
-    .spyOn(apiClient, 'get')
-    .mockRejectedValueOnce(new AxiosError('Network Error'))
-    .mockResolvedValue(page([]));
+  // The first matches request fails; Home's notices load on their own.
+  let matchRequests = 0;
+  jest.spyOn(apiClient, 'get').mockImplementation(async url => {
+    if (!String(url).startsWith('/matches')) {
+      return { data: { data: [] } };
+    }
+    matchRequests += 1;
+    if (matchRequests === 1) {
+      throw new AxiosError('Network Error');
+    }
+    return page([]);
+  });
   await render(<HomeNavigator />);
   expect(screenText()).toContain('Could not load your matches');
 
   await press('Try again');
-  expect(get).toHaveBeenCalledTimes(2);
+  expect(matchRequests).toBe(2);
   expect(screenText()).toContain('No matches yet');
   expect(screenText()).toContain('Edit partner preferences');
 });

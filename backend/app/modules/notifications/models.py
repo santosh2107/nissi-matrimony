@@ -8,6 +8,7 @@ Notices never carry message text, contact details or names: the wording comes fr
 import uuid
 from datetime import datetime
 from enum import StrEnum
+from typing import Any
 
 from sqlalchemy import (
     Boolean,
@@ -20,6 +21,7 @@ from sqlalchemy import (
     UniqueConstraint,
     text,
 )
+from sqlalchemy.dialects.postgresql import JSONB
 from sqlalchemy.orm import Mapped, mapped_column
 
 from app.db.base import Base, utc_now
@@ -35,6 +37,8 @@ class NotificationKind(StrEnum):
     VERIFICATION_REJECTED = "verification_rejected"
     PAYMENT_RECEIVED = "payment_received"
     SUBSCRIPTION_EXPIRING = "subscription_expiring"
+    # Staff news sent to a group of members (a campaign); members may turn it off.
+    ANNOUNCEMENT = "announcement"
 
 
 class Channel(StrEnum):
@@ -48,6 +52,13 @@ class DeliveryStatus(StrEnum):
     FAILED = "failed"
     # Nothing to send to, or the member turned the channel off before it went out.
     SKIPPED = "skipped"
+
+
+class CampaignStatus(StrEnum):
+    SCHEDULED = "scheduled"
+    SENDING = "sending"
+    SENT = "sent"
+    CANCELLED = "cancelled"
 
 
 class Platform(StrEnum):
@@ -173,3 +184,37 @@ class NotificationDeliveryLog(Base):
     last_error: Mapped[str | None] = mapped_column(String(200))
     sent_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utc_now)
+
+
+class NotificationCampaign(Base):
+    """An announcement for a group of members, sent from `scheduled_at` in batches.
+    Each member gets it once (dedupe key `campaign:<id>`); `cursor` is the last
+    account id reached, so a stopped worker carries on where it left off."""
+
+    __tablename__ = "notification_campaigns"
+    __table_args__ = (
+        _one_of("status", CampaignStatus),
+        Index(
+            "ix_notification_campaigns_due",
+            "scheduled_at",
+            postgresql_where=text("status IN ('scheduled', 'sending')"),
+        ),
+    )
+
+    id: Mapped[uuid.UUID] = mapped_column(primary_key=True, default=uuid.uuid4)
+    title: Mapped[str] = mapped_column(String(80))
+    body: Mapped[str] = mapped_column(String(240))
+    # A path inside the app, such as "premium"; empty opens nothing.
+    link: Mapped[str] = mapped_column(String(120), default="")
+    # Who receives it: gender, membership, active_within_days, states.
+    segment: Mapped[dict[str, Any]] = mapped_column(JSONB, default=dict)
+    status: Mapped[str] = mapped_column(String(16), default=CampaignStatus.SCHEDULED)
+    scheduled_at: Mapped[datetime] = mapped_column(DateTime(timezone=True))
+    cursor: Mapped[uuid.UUID | None]
+    recipients: Mapped[int] = mapped_column(Integer, default=0)
+    created_by_user_id: Mapped[uuid.UUID | None] = mapped_column(
+        ForeignKey("users.id", ondelete="SET NULL")
+    )
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utc_now)
+    started_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    finished_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))

@@ -21,6 +21,8 @@ import {
 } from '../../services/api';
 import { colors, spacing } from '../../theme';
 import { cardDetails } from '../discover/format';
+import { openDeepLink } from '../home/deepLinks';
+import { HomeNotices } from '../home/HomeNotices';
 
 type Props = NativeStackScreenProps<HomeStackParamList, 'Matches'>;
 type Mode = 'recommended' | 'daily' | 'new';
@@ -127,6 +129,7 @@ export function MatchesScreen({ navigation }: Props) {
   const header = (
     <View style={styles.header}>
       <AppText color={colors.textSecondary}>Welcome to Nissi Matrimony</AppText>
+      <HomeNotices onOpen={link => openDeepLink(navigation, link)} />
       <View style={styles.shortcuts}>
         <View style={styles.shortcut}>
           <AppButton

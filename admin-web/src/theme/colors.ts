@@ -21,4 +21,6 @@ export const colors = {
   success: 'var(--color-success)',
   warning: 'var(--color-warning)',
   error: 'var(--color-error)',
+
+  overlay: 'var(--color-overlay)',
 } as const;

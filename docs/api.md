@@ -137,11 +137,34 @@ code). This page covers what the generated reference does not.
 | GET, PUT | `/notification-preferences` | Member: every kind with its `in_app`, `push` and `email` choice (or the default); PUT `{preferences: [{kind, in_app?, push?, email?}]}` changes only the channels given |
 | GET, POST | `/devices` | Member: devices registered for pushes; register or refresh `{token, platform}` (`android`, `ios`). The token is never returned. A token signed in on another account moves to it |
 | DELETE | `/devices/{id}` | Member: stop pushes to a device (for example on sign-out) |
+| GET | `/app-config` | No sign-in: the settings the app needs (`maintenance_message`, `banners_enabled`, `support_email`, `support_phone`, `min_app_version`) |
+| GET | `/banners?placement=home` | Member: banners live now for the member's membership (free or premium), in order |
+| GET | `/pages/{slug}` | No sign-in: a published page (`about`, `faq`, `terms`, `privacy`, `contact`); 404 until published |
+| GET | `/master-data?category=&parent_id=` | No sign-in: active items of a list (`education`, `profession`, `religion`, `mother_tongue`, `state`, `city`); cities by their state's id |
+| GET | `/admin/dashboard` | Staff: member, profile, verification, report and revenue figures, each section only for roles allowed to see it; `permissions` lists the caller's |
+| GET | `/admin/users?q=&status=&kind=&page=&page_size=` | Staff: search accounts by email, phone, profile ID or account id; `kind` is `free`, `premium` or `staff` |
+| GET | `/admin/users/{id}` | Staff: one account with profile status, membership, open reports and payment count |
+| GET, POST | `/admin/staff` | Super admin: staff accounts; add one `{email, password, roles}` (staff roles only) |
+| PUT | `/admin/staff/{id}/roles` | Super admin: replace a staff member's roles |
+| POST | `/admin/staff/{id}/deactivate`, `/admin/staff/{id}/activate` | Super admin: `{reason}`. Deactivating signs them out everywhere. Not for one's own account or the last super admin |
+| GET | `/admin/exports/{kind}?since=&until=` | Staff: a CSV file, not the envelope (`members`, `payments`, `reports`, `audit`) for a date range; each kind needs its own permission. 422 above `EXPORT_MAX_ROWS` |
+| GET, PATCH | `/admin/settings` | Super admin: every setting with its value, default and limits; PATCH `{values: {key: value}}` changes only the keys given; the whole change is refused if one value is wrong |
+| GET, POST | `/admin/banners` | Content staff: all banners; add one |
+| PUT, DELETE | `/admin/banners/{id}` | Content staff: replace or remove a banner |
+| GET | `/admin/pages` | Content staff: every page, published or not |
+| PUT | `/admin/pages/{slug}` | Content staff: save a page `{title, body, is_published}`; each save adds a version |
+| GET, POST | `/admin/master-data` | Super admin: a list's items, including switched-off ones; add an item (a city needs its state) |
+| PATCH | `/admin/master-data/{id}` | Super admin: rename, reorder or switch an item off. Items are never deleted |
+| GET, POST | `/admin/campaigns` | Campaign staff: campaigns, newest first; create one `{title, body, link, segment, scheduled_at?}` |
+| POST | `/admin/campaigns/audience` | Campaign staff: how many members a segment reaches now |
+| POST | `/admin/campaigns/{id}/cancel` | Campaign staff: cancel a campaign that has not started |
+| GET | `/admin/notification-templates` | Campaign staff: the wording of each notice kind and its placeholders |
+| PATCH | `/admin/notification-templates/{kind}` | Campaign staff: change a kind's title or body; only its placeholders are allowed |
 
 Profile endpoints require the member role; `/admin/profiles` and
 `/admin/verification` require `super_admin` or `verification_staff`;
 `/admin/reports`, `/admin/members` and `/admin/deletion-requests` require
-`super_admin` or `support_staff`; `/admin/audit-logs` requires `super_admin`; `/admin/plans`, `/admin/coupons`, `/admin/payments` and `/admin/subscriptions` require `super_admin` or `finance_staff`. A member's profile is always found from
+`super_admin` or `support_staff`; `/admin/audit-logs` requires `super_admin`; `/admin/plans`, `/admin/coupons`, `/admin/payments` and `/admin/subscriptions` require `super_admin` or `finance_staff`. From Sprint 11 the newer admin endpoints check a permission rather than a role (see [Admin panel and content](#admin-panel-and-content)). A member's profile is always found from
 the signed-in account: no endpoint takes another member's profile ID.
 
 ### Discovery
@@ -279,6 +302,25 @@ once. Must-have names are `age`, `height`, `marital_status`, `religion`,
 - Pushes and emails are sent by a worker and retried on the
   `NOTIFY_RETRY_MINUTES` schedule; the member's choices and blocks are checked
   again just before sending.
+
+### Admin panel and content
+
+- Each staff role has a fixed set of permissions (`admin/permissions.py`).
+  Super admin: all. Verification staff: dashboard, member lookup, profiles,
+  verification. Support staff ("content" and "campaign" staff above):
+  dashboard, member lookup, reports and member actions, banners, pages,
+  campaigns, templates, member and report exports. Finance staff: dashboard,
+  revenue, member lookup, billing, payment exports. Settings, master lists and
+  staff are for super admins only.
+- Settings take their default from the environment until a super admin
+  changes them; values are checked against each setting's type and range.
+- Exports are CSV files (`text/csv`, not the envelope), leave out names and
+  contact details, escape cells a spreadsheet would read as a formula, and are
+  recorded in the audit log.
+- A campaign is sent as an `announcement` notice, once per member
+  (`campaign:<id>`), by the notifications worker in batches of
+  `CAMPAIGN_SEND_BATCH`, and only to members who keep that kind switched on.
+  The `campaigns_enabled` setting pauses sending.
 
 ### Photo links
 

@@ -63,7 +63,11 @@ app/
 │   │                  # what a membership allows; providers.py (Razorpay, development mock)
 │   ├── notifications/ # notices, preferences, devices, templates, delivery logs; handlers.py turns
 │   │                  # events into notices; jobs.py (delivery worker, expiry reminders); FCM push
-│   └── dashboard/     # the member's counts, read from the other modules' services
+│   ├── dashboard/     # the member's counts, read from the other modules' services
+│   ├── admin/         # permissions.py (what each staff role may do), staff dashboard,
+│   │                  # member lookup, staff accounts, CSV exports
+│   ├── platform/      # settings: registry.py (keys, types, limits, env defaults) + overrides
+│   └── content/       # banners, versioned information pages, master lists
 ```
 
 Each future domain module follows the same internal shape: `models.py`,
@@ -128,16 +132,37 @@ src/
 ├── pages/        Dashboard, Login, profiles/ (approval queue and review), verification/
 │                 (identity queue and review), reports/ (report queue and decisions),
 │                 audit/ (audit log), billing/ (plans, payments and refunds, coupons),
-│                 ComingSoon
+│                 members/, staff/, settings/, content/ (banners, pages, master data),
+│                 campaigns/ (campaigns, templates), exports/, shared/ (confirm dialog)
 └── services/api/ same apiClient/error-normalization pattern as mobile
 ```
 
 The sidebar and routes follow the staff member's roles (`auth/roles.ts`):
 verification staff see Profiles and Verification, support staff see Reports,
 finance staff see Plans, Payments and Coupons, super admins see everything
-including the Audit log. This only shapes the page; the API checks every
-request. Settings routes to a shared `ComingSoon` placeholder until its sprint
-lands.
+including the Audit log, Staff, Settings and Master data. Members, the
+dashboard and exports are shared, each showing what the role allows. This
+only shapes the page; the API checks every request.
+
+## Admin permissions and settings
+
+Staff roles map to permissions in code (`admin/permissions.py`); endpoints
+added from Sprint 11 depend on `require_permission(...)` rather than naming
+roles, so changing what a role may do is one edit. The staff dashboard
+leaves out the sections a role may not see.
+
+Settings an admin may change are declared in `platform/registry.py` with a
+type, limits and a default taken from the environment. A change is stored
+in `platform_settings` and audited; `platform.with_overrides(db)` gives the
+matching service the effective values, and the match caches are cleared
+when a matching setting changes. Secrets and provider settings are never in
+the registry: they stay in the environment.
+
+Campaigns are stored in `notification_campaigns` and sent by the same
+notifications worker, which claims a due campaign (`SKIP LOCKED`), sends a
+batch through the normal notice path (dedupe key `campaign:<id>`, member
+choices respected) and moves its cursor on. CSV exports are built in
+memory up to `EXPORT_MAX_ROWS` and recorded only in the audit log.
 
 ## Payments
 

@@ -26,15 +26,24 @@ describe('role-based navigation', () => {
     const { unmount } = render(
       withRoles(['verification_staff'], <Sidebar isOpen onNavigate={() => {}} />),
     );
-    expect(links()).toEqual(['Dashboard', 'Profiles', 'Verification', 'Settings']);
+    expect(links()).toEqual(['Dashboard', 'Members', 'Profiles', 'Verification']);
     unmount();
 
     const support = render(withRoles(['support_staff'], <Sidebar isOpen onNavigate={() => {}} />));
-    expect(links()).toEqual(['Dashboard', 'Reports', 'Settings']);
+    expect(links()).toEqual([
+      'Dashboard',
+      'Members',
+      'Reports',
+      'Banners',
+      'App pages',
+      'Campaigns',
+      'Notice wording',
+      'Exports',
+    ]);
     support.unmount();
 
     render(withRoles(['finance_staff'], <Sidebar isOpen onNavigate={() => {}} />));
-    expect(links()).toEqual(['Dashboard', 'Plans', 'Payments', 'Coupons', 'Settings']);
+    expect(links()).toEqual(['Dashboard', 'Members', 'Plans', 'Payments', 'Coupons', 'Exports']);
   });
 
   it('a super admin sees everything, including the audit log', () => {
@@ -42,6 +51,9 @@ describe('role-based navigation', () => {
     expect(links()).toContain('Audit log');
     expect(links()).toContain('Reports');
     expect(links()).toContain('Verification');
+    for (const page of ['Staff', 'Settings', 'Master data', 'Exports', 'Campaigns']) {
+      expect(links()).toContain(page);
+    }
   });
 
   it('a page outside the role says so', () => {

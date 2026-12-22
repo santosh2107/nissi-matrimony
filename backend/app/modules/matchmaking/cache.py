@@ -103,3 +103,13 @@ def install(get_redis) -> None:
     @event.listens_for(Session, "after_rollback")
     def _discard(session: Session) -> None:
         session.info.pop(_PENDING, None)
+
+
+def forget_all(redis: Redis) -> None:
+    """Every member's list counts as stale, for example after the weights change."""
+    try:
+        keys = list(redis.scan_iter("matches:fresh:*"))
+        if keys:
+            redis.delete(*keys)
+    except RedisError:
+        logger.warning("Redis unavailable; lists refresh within MATCH_REFRESH_MINUTES")

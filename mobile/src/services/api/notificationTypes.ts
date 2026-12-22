@@ -9,7 +9,8 @@ export type NotificationKind =
   | 'verification_approved'
   | 'verification_rejected'
   | 'payment_received'
-  | 'subscription_expiring';
+  | 'subscription_expiring'
+  | 'announcement';
 
 /** A notice. It never names the member who caused it. */
 export interface AppNotification {

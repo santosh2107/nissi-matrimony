@@ -13,7 +13,7 @@ import {
 } from '../components';
 import { useSubmit } from '../hooks/useSubmit';
 import { ProfileStackParamList } from '../navigation/types';
-import { mediaUrl, Profile } from '../services/api';
+import { mediaUrl, PageSlug, Profile } from '../services/api';
 import { useAuth } from '../store/AuthContext';
 import { useProfileState } from '../store/ProfileContext';
 import { colors, spacing } from '../theme';
@@ -168,11 +168,32 @@ export function ProfileScreen({ navigation }: Props) {
           />
         </Card>
 
+        <AppText variant="overline" color={colors.textSecondary}>
+          HELP & INFORMATION
+        </AppText>
+        <Card style={styles.list}>
+          {INFO_PAGES.map(page => (
+            <ListItem
+              key={page.slug}
+              label={page.title}
+              onPress={() => navigation.navigate('InfoPage', page)}
+            />
+          ))}
+        </Card>
+
         <AccountActions />
       </ScrollView>
     </SafeAreaView>
   );
 }
+
+const INFO_PAGES: { slug: PageSlug; title: string }[] = [
+  { slug: 'about', title: 'About us' },
+  { slug: 'faq', title: 'FAQs' },
+  { slug: 'contact', title: 'Contact us' },
+  { slug: 'terms', title: 'Terms of use' },
+  { slug: 'privacy', title: 'Privacy policy' },
+];
 
 function initialsOf(name: string | null): string {
   const parts = (name ?? '').trim().split(/\s+/).filter(Boolean);

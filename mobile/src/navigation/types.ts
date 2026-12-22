@@ -1,5 +1,5 @@
 import { NavigatorScreenParams } from '@react-navigation/native';
-import { OtpChallenge } from '../services/api';
+import { OtpChallenge, PageSlug } from '../services/api';
 
 export type BottomTabParamList = {
   Home: undefined;
@@ -30,6 +30,7 @@ export type ProfileStackParamList = {
   PaymentHistory: Step;
   NotificationSettings: Step;
   Checkout: { planName: string; priceId: string };
+  InfoPage: { slug: PageSlug; title: string };
 };
 
 /** Another member's profile; opened from Home, Discover and Interests. */

@@ -36,6 +36,21 @@ class AuditAction:
     COUPON_UPDATED = "coupon.updated"
     PAYMENT_REFUNDED = "payment.refunded"
     SUBSCRIPTION_CANCELLED = "subscription.cancelled"
+    SETTINGS_UPDATED = "settings.updated"
+    BANNER_CREATED = "banner.created"
+    BANNER_UPDATED = "banner.updated"
+    BANNER_DELETED = "banner.deleted"
+    PAGE_UPDATED = "page.updated"
+    MASTER_DATA_CREATED = "master_data.created"
+    MASTER_DATA_UPDATED = "master_data.updated"
+    CAMPAIGN_CREATED = "campaign.created"
+    CAMPAIGN_CANCELLED = "campaign.cancelled"
+    TEMPLATE_UPDATED = "template.updated"
+    STAFF_CREATED = "staff.created"
+    STAFF_ROLES_CHANGED = "staff.roles_changed"
+    STAFF_DEACTIVATED = "staff.deactivated"
+    STAFF_ACTIVATED = "staff.activated"
+    EXPORT_CREATED = "export.created"
 
 
 def record(

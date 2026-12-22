@@ -27,6 +27,7 @@ const LABELS: Record<NotificationKind, string> = {
   verification_rejected: 'Verification not approved',
   payment_received: 'Payments',
   subscription_expiring: 'Membership ending',
+  announcement: 'News from Nissi Matrimony',
 };
 
 const CHANNELS: { channel: PreferenceChannel; label: string }[] = [

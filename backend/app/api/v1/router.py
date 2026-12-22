@@ -1,10 +1,12 @@
 from fastapi import APIRouter
 
 from app.api.v1.endpoints import health
+from app.modules.admin import router as admin
 from app.modules.auth.router import router as auth_router
 from app.modules.billing import router as billing
 from app.modules.chat import router as chat
 from app.modules.connections import router as connections
+from app.modules.content import router as content
 from app.modules.dashboard.router import router as dashboard_router
 from app.modules.discovery.router import profile_router as discovery_profile_router
 from app.modules.discovery.router import router as discovery_router
@@ -12,6 +14,7 @@ from app.modules.discovery.router import saved_router
 from app.modules.matchmaking.router import router as matches_router
 from app.modules.moderation import router as moderation
 from app.modules.notifications import router as notifications
+from app.modules.platform import router as platform
 from app.modules.profiles.router import admin_router as profiles_admin_router
 from app.modules.profiles.router import media_router, privacy_router
 from app.modules.profiles.router import router as profiles_router
@@ -88,3 +91,33 @@ api_router.include_router(
     notifications.preferences_router, prefix="/notification-preferences", tags=["notifications"]
 )
 api_router.include_router(notifications.devices_router, prefix="/devices", tags=["notifications"])
+
+# Sprint 11: app content and settings for members, and the admin portal.
+api_router.include_router(platform.app_config_router, prefix="/app-config", tags=["content"])
+api_router.include_router(content.banners_router, prefix="/banners", tags=["content"])
+api_router.include_router(content.pages_router, prefix="/pages", tags=["content"])
+api_router.include_router(content.master_router, prefix="/master-data", tags=["content"])
+api_router.include_router(admin.dashboard_router, prefix="/admin/dashboard", tags=["admin"])
+api_router.include_router(admin.users_router, prefix="/admin/users", tags=["admin"])
+api_router.include_router(admin.staff_router, prefix="/admin/staff", tags=["admin"])
+api_router.include_router(admin.exports_router, prefix="/admin/exports", tags=["admin"])
+api_router.include_router(
+    platform.admin_settings_router, prefix="/admin/settings", tags=["admin: settings"]
+)
+api_router.include_router(
+    content.admin_banners_router, prefix="/admin/banners", tags=["admin: content"]
+)
+api_router.include_router(
+    content.admin_pages_router, prefix="/admin/pages", tags=["admin: content"]
+)
+api_router.include_router(
+    content.admin_master_router, prefix="/admin/master-data", tags=["admin: content"]
+)
+api_router.include_router(
+    notifications.admin_campaigns_router, prefix="/admin/campaigns", tags=["admin: notifications"]
+)
+api_router.include_router(
+    notifications.admin_templates_router,
+    prefix="/admin/notification-templates",
+    tags=["admin: notifications"],
+)

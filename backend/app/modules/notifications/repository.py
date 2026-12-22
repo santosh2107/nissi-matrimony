@@ -1,19 +1,24 @@
 import uuid
-from datetime import datetime
+from datetime import datetime, timedelta
 
-from sqlalchemy import func, select, update
+from sqlalchemy import exists, func, select, update
 from sqlalchemy.dialects.postgresql import insert
 
 from app.db.repository import BaseRepository
+from app.modules.billing.repository import membership_running
 from app.modules.notifications.models import (
+    CampaignStatus,
     DeliveryStatus,
     DeviceToken,
     Notification,
+    NotificationCampaign,
     NotificationDeliveryLog,
     NotificationPreference,
     NotificationTemplate,
 )
+from app.modules.profiles.models import Profile
 from app.modules.profiles.visibility import blocked_condition
+from app.modules.users.models import RoleName, User, UserRole, UserStatus
 
 
 def _shown_to(user_id: uuid.UUID):
@@ -98,6 +103,12 @@ class NotificationRepository(BaseRepository[Notification]):
 class TemplateRepository(BaseRepository[NotificationTemplate]):
     model = NotificationTemplate
 
+    def all(self) -> list[NotificationTemplate]:
+        return list(self.db.scalars(select(NotificationTemplate)))
+
+    def get_for_update(self, kind: str) -> NotificationTemplate | None:
+        return self.db.get(NotificationTemplate, kind, with_for_update=True)
+
 
 class PreferenceRepository(BaseRepository[NotificationPreference]):
     model = NotificationPreference
@@ -177,3 +188,69 @@ class DeliveryRepository(BaseRepository[NotificationDeliveryLog]):
                 )
             )
         )
+
+
+def audience_condition(segment: dict, now: datetime) -> list:
+    """Active members matching a campaign's segment (see schemas.Segment)."""
+    conditions = [
+        User.status == UserStatus.ACTIVE,
+        exists().where(UserRole.user_id == User.id, UserRole.role_name == RoleName.MEMBER),
+    ]
+    if segment.get("gender"):
+        conditions.append(User.gender == segment["gender"])
+    if segment.get("active_within_days"):
+        conditions.append(
+            User.last_active_at >= now - timedelta(days=segment["active_within_days"])
+        )
+    membership = segment.get("membership", "any")
+    if membership == "premium":
+        conditions.append(membership_running(User.id, now))
+    elif membership == "free":
+        conditions.append(~membership_running(User.id, now))
+    if segment.get("states"):
+        states = [state.lower() for state in segment["states"]]
+        conditions.append(
+            exists().where(Profile.user_id == User.id, func.lower(Profile.state).in_(states))
+        )
+    return conditions
+
+
+class CampaignRepository(BaseRepository[NotificationCampaign]):
+    model = NotificationCampaign
+
+    def listed(self, offset: int, limit: int) -> tuple[list[NotificationCampaign], int]:
+        total = self.db.scalar(select(func.count()).select_from(NotificationCampaign))
+        items = self.db.scalars(
+            select(NotificationCampaign)
+            .order_by(NotificationCampaign.scheduled_at.desc(), NotificationCampaign.id)
+            .offset(offset)
+            .limit(limit)
+        )
+        return list(items), total
+
+    def get_for_update(self, campaign_id: uuid.UUID) -> NotificationCampaign | None:
+        return self.db.get(NotificationCampaign, campaign_id, with_for_update=True)
+
+    def claim_due(self, now: datetime) -> NotificationCampaign | None:
+        """The next campaign to send, locked; another worker skips it."""
+        return self.db.scalar(
+            select(NotificationCampaign)
+            .where(
+                NotificationCampaign.status.in_((CampaignStatus.SCHEDULED, CampaignStatus.SENDING)),
+                NotificationCampaign.scheduled_at <= now,
+            )
+            .order_by(NotificationCampaign.scheduled_at)
+            .limit(1)
+            .with_for_update(skip_locked=True)
+        )
+
+    def audience_size(self, segment: dict, now: datetime) -> int:
+        return self.db.scalar(select(func.count()).where(*audience_condition(segment, now)))
+
+    def next_members(
+        self, segment: dict, now: datetime, after: uuid.UUID | None, limit: int
+    ) -> list[uuid.UUID]:
+        query = select(User.id).where(*audience_condition(segment, now))
+        if after is not None:
+            query = query.where(User.id > after)
+        return list(self.db.scalars(query.order_by(User.id).limit(limit)))

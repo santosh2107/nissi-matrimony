@@ -6,7 +6,7 @@ from redis import Redis
 from sqlalchemy import ColumnElement, func, or_
 from sqlalchemy.orm import Session
 
-from app.core.config import Settings, get_settings
+from app.core.config import Settings
 from app.core.exceptions import NotFoundException
 from app.db.base import utc_now
 from app.modules.discovery.service import DiscoveryService, years_before
@@ -36,6 +36,7 @@ from app.modules.matchmaking.scoring import (
     passes_must_haves,
     stated,
 )
+from app.modules.platform import service as platform
 from app.modules.profiles.models import LifestyleDetails, Profile
 from app.modules.profiles.service import ProfileService, age_on
 from app.modules.users.models import User
@@ -116,7 +117,8 @@ class MatchService:
     def __init__(self, db: Session, redis: Redis) -> None:
         self.db = db
         self.redis = redis
-        self.settings = get_settings()
+        # Staff may change the weights and counts in the admin portal.
+        self.settings = platform.with_overrides(db)
         self.matches = MatchRepository(db)
         self.discovery = DiscoveryService(db)
         self.ranker = ranker_from(self.settings)

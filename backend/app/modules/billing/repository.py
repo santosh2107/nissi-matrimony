@@ -21,6 +21,16 @@ from app.modules.billing.models import (
 )
 
 
+def membership_running(user_id_column, now: datetime):
+    """True where the account in `user_id_column` has a paid membership at `now`."""
+    return exists().where(
+        UserSubscription.user_id == user_id_column,
+        UserSubscription.status == SubscriptionStatus.ACTIVE,
+        UserSubscription.starts_at <= now,
+        UserSubscription.ends_at > now,
+    )
+
+
 class PlanRepository(BaseRepository[SubscriptionPlan]):
     model = SubscriptionPlan
 
