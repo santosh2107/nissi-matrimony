@@ -4,7 +4,7 @@ Guidance for Claude Code (or any agent) working in this repository.
 
 ## What this project is
 
-Nissi Matrimonial: a modular-monolith matrimonial platform. Backend (FastAPI),
+Nissi Matrimony: a modular-monolith matrimonial platform. Backend (FastAPI),
 mobile (React Native TS, Android-first), admin panel (React + TS), Postgres,
 Redis, Docker Compose. See `docs/architecture.md` for the full picture and
 `docs/sprints/` for what's been built so far.

@@ -9,12 +9,15 @@
 }
 
 .sidebar__brand {
-  font-size: 18px;
-  font-weight: 700;
-  color: var(--color-primary);
-  padding: 0 24px 16px;
+  padding: 0 16px 12px;
   border-bottom: 1px solid var(--color-border);
   margin-bottom: 8px;
+}
+
+.sidebar__brand img {
+  display: block;
+  width: 100%;
+  height: auto;
 }
 
 .sidebar__nav {

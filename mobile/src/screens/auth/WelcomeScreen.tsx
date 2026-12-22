@@ -1,9 +1,9 @@
 import React from 'react';
 import { StyleSheet, View } from 'react-native';
 import { NativeStackScreenProps } from '@react-navigation/native-stack';
-import { AppButton, AppText, ScreenContainer } from '../../components';
+import { AppButton, BrandLogo, ScreenContainer } from '../../components';
 import { AuthStackParamList } from '../../navigation/types';
-import { colors, spacing } from '../../theme';
+import { spacing } from '../../theme';
 import { GoogleSignInButton } from './GoogleSignInButton';
 
 type Props = NativeStackScreenProps<AuthStackParamList, 'Welcome'>;
@@ -12,14 +12,10 @@ export function WelcomeScreen({ navigation }: Props) {
   return (
     <ScreenContainer
       style={styles.container}
-      edges={['top', 'bottom', 'left', 'right']}>
+      edges={['top', 'bottom', 'left', 'right']}
+    >
       <View style={styles.intro}>
-        <AppText variant="displayLg" color={colors.primary}>
-          Nissi Matrimonial
-        </AppText>
-        <AppText color={colors.textSecondary}>
-          Find a life partner who shares your values.
-        </AppText>
+        <BrandLogo />
       </View>
       <AppButton
         label="Create account"

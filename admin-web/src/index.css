@@ -1,21 +1,22 @@
 :root {
-  --color-primary: #b9284f;
-  --color-primary-dark: #8c1e3c;
-  --color-primary-light: #f3dce3;
+  /* From the client's logo: plum for the name, gold for the rings. */
+  --color-primary: #7f0260;
+  --color-primary-dark: #540352;
+  --color-primary-light: #f6e3ef;
 
-  --color-secondary: #c9a24b;
-  --color-secondary-dark: #a5812f;
+  --color-secondary: #d9a21b;
+  --color-secondary-dark: #b07a05;
 
-  --color-background: #faf7f5;
+  --color-background: #fbf7fa;
   --color-surface: #ffffff;
 
-  --color-text-primary: #241619;
-  --color-text-secondary: #6b5a5e;
+  --color-text-primary: #2b0f27;
+  --color-text-secondary: #6e5868;
 
-  --color-border: #eadfe0;
+  --color-border: #ecdce7;
 
   --color-success: #2e9e5b;
-  --color-warning: #d98a2b;
+  --color-warning: #c77a12;
   --color-error: #c0392b;
 
   --font-sans: system-ui, 'Segoe UI', Roboto, sans-serif;

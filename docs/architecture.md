@@ -2,7 +2,7 @@
 
 ## Overview
 
-Nissi Matrimonial is a **modular monolith**: one backend process, organized
+Nissi Matrimony is a **modular monolith**: one backend process, organized
 into domain modules, rather than microservices. This keeps Sprint-0-scale
 development simple while leaving a clean seam to extract a service later if a
 domain (e.g. chat) ever needs to scale independently.
@@ -88,8 +88,10 @@ exception handlers do the conversion centrally.
 ```
 src/
 ├── theme/        colors.ts, typography.ts, spacing.ts — single source of truth
+├── assets/       logo.png: the client's logo, white background made transparent
 ├── components/   AppText, AppButton, AppTextInput, Card, ScreenContainer, Avatar,
-│                 LoadingState, ErrorState, EmptyState, FormScreen, ChoiceChips, Checkbox
+│                 LoadingState, ErrorState, EmptyState, FormScreen, ChoiceChips, Checkbox,
+│                 BrandLogo
 ├── store/        AuthContext (session), ProfileContext (the member's own profile)
 ├── hooks/        useSubmit: one request at a time, with form errors
 ├── navigation/    RootNavigator → BottomTabNavigator; the Profile tab is ProfileNavigator
@@ -125,3 +127,14 @@ route to a shared `ComingSoon` placeholder until their sprints land.
 
 Each will land as its own backend module plus the corresponding mobile
 screens/admin pages, per `docs/sprints/`.
+
+## Brand
+
+The product is **Nissi Matrimony**. Colours come from the client's logo
+(plum `#7F0260`, gold `#D9A21B`) and live only in the theme tokens. The app
+shows the logo through `BrandLogo`; the admin panel imports
+`src/assets/logo.png`. The React Native component is still registered as
+"Nissi Matrimonial" (`mobile/app.json` `name`, `MainActivity`), and the
+Android package stays `com.nissimatrimonial.app`: these are internal, and
+changing the package would make it a different app in the Play Store. Only
+the display name changed.

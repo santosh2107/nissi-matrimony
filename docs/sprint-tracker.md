@@ -42,3 +42,4 @@ sprint does not start before that.
 | 22 December 2026 | A deleted account cannot be restored by signing in |
 | 22 December 2026 | Gender is male or female for now; more options may follow |
 | 22 December 2026 | Sprint 3 approved with its defaults as built: profiles need staff approval; editing an approved profile sends it back for review; photos are visible to all members unless the member chooses connections only |
+| 22 December 2026 | Brand: the product is named "Nissi Matrimony" and uses the client's logo and its colours (plum and gold) in the app and admin panel |

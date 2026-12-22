@@ -105,7 +105,7 @@ test('a new member registers by phone, verifies and signs out', async () => {
     challenge_id: 'challenge-1',
     code: '123456',
   });
-  expect(screenText()).toContain('Welcome to Nissi Matrimonial');
+  expect(screenText()).toContain('Welcome to Nissi Matrimony');
 });
 
 test('a wrong password shows the message and stays on the form', async () => {
@@ -142,7 +142,7 @@ test('a saved session opens the app; offline offers a retry', async () => {
 
   await press('Try again');
   expect(post).toHaveBeenCalledTimes(2);
-  expect(screenText()).toContain('Welcome to Nissi Matrimonial');
+  expect(screenText()).toContain('Welcome to Nissi Matrimony');
 });
 
 test('dates are formatted while typing and checked', () => {

@@ -1,12 +1,12 @@
 import React from 'react';
 import { StyleSheet } from 'react-native';
 import {
-  AppText,
+  BrandLogo,
   ErrorState,
   LoadingState,
   ScreenContainer,
 } from '../components';
-import { colors, spacing } from '../theme';
+import { spacing } from '../theme';
 
 interface SplashScreenProps {
   /** Given when the saved session could not be checked. */
@@ -16,9 +16,7 @@ interface SplashScreenProps {
 export function SplashScreen({ onRetry }: SplashScreenProps) {
   return (
     <ScreenContainer style={styles.container}>
-      <AppText variant="displayLg" color={colors.primary}>
-        Nissi Matrimonial
-      </AppText>
+      <BrandLogo style={styles.logo} />
       {onRetry ? (
         <ErrorState
           title="Unable to connect"
@@ -37,5 +35,9 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
     gap: spacing.lg,
+    padding: spacing.lg,
+  },
+  logo: {
+    maxWidth: 360,
   },
 });

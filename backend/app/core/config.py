@@ -17,7 +17,7 @@ class Settings(BaseSettings):
 
     model_config = SettingsConfigDict(env_file=".env", extra="ignore")
 
-    app_name: str = Field(default="Nissi Matrimonial API", alias="APP_NAME")
+    app_name: str = Field(default="Nissi Matrimony API", alias="APP_NAME")
     environment: Literal["local", "test", "staging", "production"] = Field(
         default="local", alias="APP_ENV"
     )

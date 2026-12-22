@@ -42,13 +42,15 @@ export function AppButton({
         isDisabled && styles.disabled,
         pressed && !isDisabled && styles.pressed,
         style,
-      ]}>
+      ]}
+    >
       {loading ? (
         <ActivityIndicator color={textColorFor(variant)} />
       ) : (
         <AppText
           variant="bodyStrong"
-          color={isDisabled ? colors.textDisabled : textColorFor(variant)}>
+          color={isDisabled ? colors.textDisabled : textColorFor(variant)}
+        >
           {label}
         </AppText>
       )}
@@ -57,7 +59,11 @@ export function AppButton({
 }
 
 function textColorFor(variant: ButtonVariant) {
-  return variant === 'outline' ? colors.primary : colors.textInverse;
+  if (variant === 'outline') {
+    return colors.primary;
+  }
+  // White on gold is hard to read; the logo pairs gold with plum.
+  return variant === 'secondary' ? colors.primaryDark : colors.textInverse;
 }
 
 const styles = StyleSheet.create({

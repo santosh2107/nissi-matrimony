@@ -10,4 +10,5 @@ export { Card } from './Card';
 export { FormScreen } from './FormScreen';
 export { ScreenContainer } from './ScreenContainer';
 export { Avatar } from './Avatar';
+export { BrandLogo } from './BrandLogo';
 export { LoadingState, ErrorState, EmptyState } from './StateViews';

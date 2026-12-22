@@ -119,7 +119,7 @@ def test_registering_an_existing_account_looks_the_same(client, outbox) -> None:
 
     assert repeat.status_code == fresh.status_code == 200
     assert repeat.json()["data"].keys() == fresh.json()["data"].keys()
-    assert "you already have a Nissi Matrimonial account" in outbox[-1][1]
+    assert "you already have a Nissi Matrimony account" in outbox[-1][1]
     assert not re.search(r"\b\d{6}\b", outbox[-1][1])
 
 

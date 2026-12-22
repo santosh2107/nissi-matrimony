@@ -94,7 +94,7 @@ class AuthService:
                 request.identifier,
                 "You already have an account",
                 "Someone tried to register with these contact details, but you already "
-                "have a Nissi Matrimonial account. Sign in instead.",
+                "have a Nissi Matrimony account. Sign in instead.",
             )
         return challenge
 
@@ -240,8 +240,8 @@ class AuthService:
         minutes = get_settings().otp_ttl_seconds // 60
         self.notify(
             challenge.identifier,
-            "Your Nissi Matrimonial code",
-            f"{code} is your Nissi Matrimonial code. It is valid for {minutes} minutes. "
+            "Your Nissi Matrimony code",
+            f"{code} is your Nissi Matrimony code. It is valid for {minutes} minutes. "
             "Do not share it with anyone.",
         )
 

@@ -5,7 +5,7 @@ import { spacing } from '../theme';
 export function HomeScreen() {
   return (
     <ScreenContainer>
-      <AppText variant="displayMd">Welcome to Nissi Matrimonial</AppText>
+      <AppText variant="displayMd">Welcome to Nissi Matrimony</AppText>
       <Card style={{ marginTop: spacing.lg }}>
         <AppText variant="subheading">Your matches will appear here</AppText>
         <AppText variant="body" style={{ marginTop: spacing.xs }}>

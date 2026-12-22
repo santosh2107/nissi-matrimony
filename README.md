@@ -1,4 +1,4 @@
-# Nissi Matrimonial
+# Nissi Matrimony
 
 A matrimonial matchmaking platform (Shaadi.com-style) built as a modular
 monolith: FastAPI backend, React Native (TypeScript, Android-first) mobile

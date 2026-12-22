@@ -1,5 +1,5 @@
 /**
- * Nissi Matrimonial brand palette — mirrors mobile/src/theme/colors.ts.
+ * Nissi Matrimony brand palette — mirrors mobile/src/theme/colors.ts.
  * Backed by the CSS custom properties defined in src/index.css.
  */
 export const colors = {

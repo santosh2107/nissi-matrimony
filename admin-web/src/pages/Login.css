@@ -16,6 +16,14 @@
   border-radius: 12px;
 }
 
+.login__logo {
+  display: block;
+  width: 100%;
+  max-width: 280px;
+  height: auto;
+  margin: 0 auto;
+}
+
 .login__field {
   display: grid;
   gap: 4px;
