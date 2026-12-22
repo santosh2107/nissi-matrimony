@@ -43,6 +43,10 @@ services:
       SMS_PROVIDER: ${SMS_PROVIDER}
       EMAIL_PROVIDER: ${EMAIL_PROVIDER}
       GOOGLE_CLIENT_ID: ${GOOGLE_CLIENT_ID}
+      PROFILE_APPROVAL_MODE: ${PROFILE_APPROVAL_MODE}
+      MEDIA_ROOT: ${MEDIA_ROOT}
+    volumes:
+      - media_data:/app/media
     depends_on:
       postgres:
         condition: service_healthy
@@ -67,3 +71,4 @@ services:
 
 volumes:
   postgres_data:
+  media_data:

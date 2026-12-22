@@ -12,8 +12,8 @@ Redis, Docker Compose. See `docs/architecture.md` for the full picture and
 ## Sprint boundary — read this before adding anything
 
 Work follows the SRS sprint plan, one sprint at a time. `docs/sprint-tracker.md`
-shows the current sprint and the client decisions each one needs. Up to Sprint 2
-(authentication) there is **no profile model, no matching, no chat**. Do not add
+shows the current sprint and the client decisions each one needs. Up to Sprint 3
+(profiles) there is **no discovery, no matching, no chat**. Do not add
 business-domain code "while you're in there", and do not begin a sprint until
 the owner has approved the previous one.
 
@@ -40,7 +40,9 @@ the owner has approved the previous one.
   `BaseRepository` (`app/db/repository.py`) and only flush; the service commits.
 - Every endpoint returns the standard envelope from `app/core/responses.py`
   (`success_response` / `error_response`). Never return a bare dict or model
-  directly.
+  directly. The only exception is a file download, such as the photo endpoint.
+- Decide who may see a profile or photo only through
+  `app/modules/profiles/visibility.py`.
 - Raise `app/core/exceptions.py` subclasses for expected failure cases
   (`NotFoundException`, `ValidationException`, etc.) — they're converted to
   the envelope automatically by the handlers registered in `main.py`. Don't

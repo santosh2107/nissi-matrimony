@@ -4,9 +4,9 @@ A matrimonial matchmaking platform (Shaadi.com-style) built as a modular
 monolith: FastAPI backend, React Native (TypeScript, Android-first) mobile
 app, React + TypeScript admin panel, PostgreSQL, Redis, Docker Compose.
 
-The project is at **Sprint 2 — Authentication**: members can register and sign
-in, and staff can sign in to the admin panel. Profiles, matchmaking and chat do
-not exist yet — see the [sprint tracker](docs/sprint-tracker.md).
+The project is at **Sprint 3 — Profiles**: members can register, build a
+profile with photos and submit it, and staff approve profiles in the admin
+panel. Discovery, matchmaking and chat do not exist yet — see the [sprint tracker](docs/sprint-tracker.md).
 
 ## Repository layout
 

@@ -6,7 +6,10 @@ Redis uses its own logical database. The environment is switched here, before
 any test module imports the app, because the app reads its settings on import.
 """
 
+import atexit
 import os
+import shutil
+import tempfile
 from collections.abc import Iterator
 from pathlib import Path
 
@@ -27,6 +30,8 @@ _dev_url = make_url(_configured.database_url)
 _test_url = _dev_url.set(database=f"{_dev_url.database}_test")
 
 os.environ["APP_ENV"] = "test"
+os.environ["MEDIA_ROOT"] = tempfile.mkdtemp(prefix="nissi-test-media-")
+atexit.register(shutil.rmtree, os.environ["MEDIA_ROOT"], ignore_errors=True)
 os.environ["DATABASE_URL"] = _test_url.render_as_string(hide_password=False)
 os.environ["REDIS_URL"] = f"{_configured.redis_url.rsplit('/', 1)[0]}/{TEST_REDIS_DB}"
 

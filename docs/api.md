@@ -43,6 +43,38 @@ code). This page covers what the generated reference does not.
 | POST | `/auth/staff/login`, `/auth/staff/refresh` | Admin portal sign-in; refresh token in an HttpOnly cookie |
 | GET | `/users/me` | The signed-in account |
 | DELETE | `/users/me` | Delete the account; it cannot be restored |
+| GET, PATCH | `/profiles/me` | The member's own profile. Created as an empty draft on first read. PATCH changes only the fields sent; `null` clears one |
+| POST | `/profiles/me/submit` | Submit for approval. 422 with `details.missing` if required fields are empty |
+| GET, PATCH | `/profiles/me/preferences` | Partner preferences |
+| GET, PATCH | `/profiles/me/privacy` | Who sees photos, contact details and income; `hide_profile` |
+| POST | `/profiles/me/photos` | Upload a photo (multipart field `file`: JPEG, PNG or WebP) |
+| PUT | `/profiles/me/photos/order` | Reorder photos: `photo_ids` lists every photo once |
+| POST | `/profiles/me/photos/{id}/primary` | Make a photo the main one |
+| DELETE | `/profiles/me/photos/{id}` | Delete a photo |
+| GET | `/media/photos/{id}/{full\|thumbnail}` | The image file, through a signed link from the API. Returns JPEG, not the envelope |
+| GET | `/admin/profiles?status=&page=&page_size=` | Staff: profiles in a status, longest waiting first; `meta` has the total |
+| GET | `/admin/profiles/{id}` | Staff: the full profile with its status history |
+| POST | `/admin/profiles/{id}/approve`, `/reject` | Staff: decide on a waiting profile. Rejection needs a `reason`, which the member sees |
+
+Profile endpoints require the member role; `/admin/profiles` requires
+`super_admin` or `verification_staff`. A member's profile is always found from
+the signed-in account: no endpoint takes another member's profile ID.
+
+### Photo links
+
+Photo URLs in responses are relative to the API base URL and expire after
+`MEDIA_URL_TTL_SECONDS` (10 minutes by default). Each link is signed for one
+viewer, and the server checks that viewer's access again when it is opened, so
+hiding a profile or photo takes effect at once. Links stay the same for a few
+minutes, so clients can cache images.
+
+### Profile status
+
+`draft` → `pending_approval` (submitted) → `approved` or `rejected`. A rejected
+profile can be edited and submitted again. Editing the details or photos of an
+approved profile sends it back to `pending_approval` when
+`PROFILE_APPROVAL_MODE=manual`; preferences and privacy changes do not. With
+`automatic`, submitting approves the profile and its photos at once.
 
 ## Authentication
 

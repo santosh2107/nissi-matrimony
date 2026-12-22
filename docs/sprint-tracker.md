@@ -10,8 +10,8 @@ sprint does not start before that.
 | Sprint | Name | Status | Record |
 |--------|------|--------|--------|
 | 1 | Foundation | Approved | [sprint-01](sprints/sprint-01-foundation.md), [sprint-00](sprints/sprint-00-foundation.md) |
-| 2 | Authentication | Built, awaiting approval | [sprint-02](sprints/sprint-02-authentication.md) |
-| 3 | Profiles | Not started | |
+| 2 | Authentication | Approved | [sprint-02](sprints/sprint-02-authentication.md) |
+| 3 | Profiles | Approved | [sprint-03](sprints/sprint-03-profiles.md) |
 | 4 | Discovery | Not started | |
 | 5 | Matching | Not started | |
 | 6 | Connections | Not started | |
@@ -28,7 +28,6 @@ sprint does not start before that.
 |----------|---------------|
 | Final Terms of Use and Privacy Policy text and version | Release |
 | SMS provider, SMTP account and Google OAuth client (development mocks until then) | Testing with real users |
-| Profile approval: mandatory or automatic; photo and contact visibility | Sprint 3 |
 | Free interest limit; blocking behaviour | Sprint 6 |
 | Chat eligibility; what happens to chats when a membership expires | Sprint 7 |
 | Identity verification policy and document retention | Sprint 8 |
@@ -42,3 +41,4 @@ sprint does not start before that.
 | 22 December 2026 | A family member may create the profile |
 | 22 December 2026 | A deleted account cannot be restored by signing in |
 | 22 December 2026 | Gender is male or female for now; more options may follow |
+| 22 December 2026 | Sprint 3 approved with its defaults as built: profiles need staff approval; editing an approved profile sends it back for review; photos are visible to all members unless the member chooses connections only |

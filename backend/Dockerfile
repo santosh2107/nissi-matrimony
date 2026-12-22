@@ -11,7 +11,8 @@ RUN pip install --no-cache-dir -r requirements-dev.txt
 
 COPY . .
 
-RUN useradd --create-home appuser && chown -R appuser:appuser /app
+# The media volume takes this folder's owner when Docker first creates it.
+RUN useradd --create-home appuser && mkdir -p /app/media && chown -R appuser:appuser /app
 USER appuser
 
 EXPOSE 8000

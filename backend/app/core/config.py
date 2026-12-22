@@ -78,6 +78,24 @@ class Settings(BaseSettings):
     smtp_password: SecretStr = Field(default=SecretStr(""), alias="SMTP_PASSWORD")
     google_client_id: str = Field(default="", alias="GOOGLE_CLIENT_ID")
 
+    # Profiles. "manual" holds new and edited profiles for staff approval.
+    profile_approval_mode: Literal["manual", "automatic"] = Field(
+        default="manual", alias="PROFILE_APPROVAL_MODE"
+    )
+    profile_id_prefix: str = Field(default="NM", alias="PROFILE_ID_PREFIX")
+
+    # Media. "local" keeps files on this server's disk, outside any public folder:
+    # it needs a persistent, backed-up volume and suits a single API server.
+    media_storage: Literal["local"] = Field(default="local", alias="MEDIA_STORAGE")
+    media_root: str = Field(default="media", alias="MEDIA_ROOT")
+    media_url_ttl_seconds: int = Field(default=600, alias="MEDIA_URL_TTL_SECONDS")
+    photo_max_bytes: int = Field(default=8_000_000, alias="PHOTO_MAX_BYTES")
+    photo_max_count: int = Field(default=6, alias="PHOTO_MAX_COUNT")
+    photo_min_dimension: int = Field(default=300, alias="PHOTO_MIN_DIMENSION")
+    photo_max_dimension: int = Field(default=1600, alias="PHOTO_MAX_DIMENSION")
+    photo_thumbnail_dimension: int = Field(default=400, alias="PHOTO_THUMBNAIL_DIMENSION")
+    photo_uploads_per_hour: int = Field(default=30, alias="PHOTO_UPLOADS_PER_HOUR")
+
     @property
     def cors_allow_origins(self) -> list[str]:
         origins = self.cors_allow_origins_csv.split(",")

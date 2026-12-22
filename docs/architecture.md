@@ -50,9 +50,9 @@ app/
 │   └── redis.py       # Redis connection pool, get_redis()
 ├── modules/
 │   ├── auth/          # OTP, passwords, Google, sessions, role guards, SMS/email adapters
-│   └── users/         # accounts, roles, deletion requests
+│   ├── users/         # accounts, roles, deletion requests
+│   └── profiles/      # profile sections, photos, privacy, approval; visibility.py decides who sees what
 └── (future) modules/
-    ├── profiles/       # not yet implemented
     ├── matching/       # not yet implemented
     ├── chat/           # not yet implemented
     └── payments/       # not yet implemented
@@ -90,10 +90,10 @@ src/
 ├── theme/        colors.ts, typography.ts, spacing.ts — single source of truth
 ├── components/   AppText, AppButton, AppTextInput, Card, ScreenContainer, Avatar,
 │                 LoadingState, ErrorState, EmptyState, FormScreen, ChoiceChips, Checkbox
-├── store/        AuthContext: session state for the whole app
+├── store/        AuthContext (session), ProfileContext (the member's own profile)
 ├── hooks/        useSubmit: one request at a time, with form errors
-├── navigation/    RootNavigator (NavigationContainer) → BottomTabNavigator
-├── screens/      HomeScreen, DiscoverScreen, InterestsScreen, ChatScreen, ProfileScreen
+├── navigation/    RootNavigator → BottomTabNavigator; the Profile tab is ProfileNavigator
+├── screens/      tab screens; auth/ for sign-in; profile/ for profile setup and editing
 └── services/api/ apiClient (axios), config.ts (.env-driven base URL), *Service.ts per domain
 ```
 
@@ -108,16 +108,15 @@ src/
 ├── theme/        mirrors mobile's tokens, backed by CSS custom properties in index.css
 ├── auth/         StaffAuthProvider, useStaffAuth, ProtectedRoute
 ├── layouts/      DashboardLayout (+ Sidebar, Topbar) — the shell every page renders inside
-├── pages/        Dashboard (live backend health widget), ComingSoon (placeholder routes), Login
+├── pages/        Dashboard, Login, profiles/ (approval queue and review), ComingSoon
 └── services/api/ same apiClient/error-normalization pattern as mobile
 ```
 
-Sidebar links (Profiles, Verification, Subscriptions, Settings) route to a
-shared `ComingSoon` placeholder until their sprints land.
+Profiles opens the approval queue. Verification, Subscriptions and Settings
+route to a shared `ComingSoon` placeholder until their sprints land.
 
 ## Future-sprint domain boundaries (not yet implemented)
 
-- **profiles** — matrimonial profile CRUD, partner preferences
 - **matching** — discovery feed, smart matchmaking
 - **interests** — sent/received interest requests
 - **chat** — real-time messaging

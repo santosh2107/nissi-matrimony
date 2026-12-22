@@ -1,6 +1,6 @@
 # Sprint 2 — Authentication and Accounts
 
-**Status:** Built, awaiting approval
+**Status:** Approved
 **Scope:** SRS Sprint 2. Endpoints are listed in [api.md](../api.md).
 
 ## Added

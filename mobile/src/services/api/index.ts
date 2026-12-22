@@ -11,3 +11,5 @@ export {
   setSessionEndedListener,
   startSession,
 } from './session';
+export { profileService, mediaUrl } from './profileService';
+export type * from './profileTypes';

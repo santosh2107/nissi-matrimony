@@ -8,6 +8,22 @@ export type BottomTabParamList = {
   Profile: undefined;
 };
 
+type Step = { wizard?: boolean } | undefined;
+
+export type ProfileStackParamList = {
+  ProfileHome: undefined;
+  BasicDetails: Step;
+  Location: Step;
+  EducationCareer: Step;
+  Family: Step;
+  Lifestyle: Step;
+  About: Step;
+  Photos: Step;
+  Preferences: Step;
+  Preview: Step;
+  Privacy: Step;
+};
+
 export type AuthStackParamList = {
   Welcome: undefined;
   Login: undefined;
