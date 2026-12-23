@@ -1,13 +1,17 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { FlatList, RefreshControl, StyleSheet, View } from 'react-native';
 import { BottomTabNavigationProp } from '@react-navigation/bottom-tabs';
+import { useFocusEffect } from '@react-navigation/native';
 import { NativeStackScreenProps } from '@react-navigation/native-stack';
 import {
   AppButton,
   AppText,
+  BellIcon,
   ChoiceChips,
+  DashboardIcon,
   EmptyState,
   ErrorState,
+  IconButton,
   LoadingState,
   ProfileCardItem,
   ScreenContainer,
@@ -18,6 +22,7 @@ import {
   MatchPage,
   matchService,
   normalizeApiError,
+  notificationService,
 } from '../../services/api';
 import { colors, spacing } from '../../theme';
 import { cardDetails } from '../discover/format';
@@ -50,6 +55,28 @@ export function MatchesScreen({ navigation }: Props) {
   const [results, setResults] = useState<Results>({ status: 'loading' });
   const [loadingMore, setLoadingMore] = useState(false);
   const [refreshing, setRefreshing] = useState(false);
+  const [unread, setUnread] = useState(0);
+
+  // The bell's count is fetched each time Home is shown, so it falls after
+  // the member reads their notifications and comes back.
+  useFocusEffect(
+    useCallback(() => {
+      let active = true;
+      notificationService
+        .dashboard()
+        .then(dashboard => {
+          if (active) {
+            setUnread(Number(dashboard?.unread_notifications ?? 0) || 0);
+          }
+        })
+        .catch(() => {
+          // Without a count the bell still opens Notifications.
+        });
+      return () => {
+        active = false;
+      };
+    }, []),
+  );
 
   const reload = useCallback(async () => {
     setResults({ status: 'loading' });
@@ -128,24 +155,23 @@ export function MatchesScreen({ navigation }: Props) {
 
   const header = (
     <View style={styles.header}>
-      <AppText color={colors.textSecondary}>Welcome to Nissi Matrimony</AppText>
-      <HomeNotices onOpen={link => openDeepLink(navigation, link)} />
-      <View style={styles.shortcuts}>
-        <View style={styles.shortcut}>
-          <AppButton
-            label="Dashboard"
-            variant="outline"
-            onPress={() => navigation.navigate('Dashboard')}
-          />
-        </View>
-        <View style={styles.shortcut}>
-          <AppButton
-            label="Notifications"
-            variant="outline"
-            onPress={() => navigation.navigate('Notifications')}
-          />
-        </View>
+      <View style={styles.topBar}>
+        <AppText color={colors.textSecondary} style={styles.welcome}>
+          Welcome to Nissi Matrimony
+        </AppText>
+        <IconButton
+          label="Dashboard"
+          icon={<DashboardIcon color={colors.textPrimary} />}
+          onPress={() => navigation.navigate('Dashboard')}
+        />
+        <IconButton
+          label="Notifications"
+          icon={<BellIcon color={colors.textPrimary} />}
+          badge={unread}
+          onPress={() => navigation.navigate('Notifications')}
+        />
       </View>
+      <HomeNotices onOpen={link => openDeepLink(navigation, link)} />
       <AppText variant="displayMd">Your matches</AppText>
       <AppText variant="caption" color={colors.textSecondary}>
         Suggested from your partner preferences. A match score shows how well
@@ -273,11 +299,12 @@ const styles = StyleSheet.create({
     gap: spacing.md,
     marginBottom: spacing.md,
   },
-  shortcuts: {
+  topBar: {
     flexDirection: 'row',
-    gap: spacing.sm,
+    alignItems: 'center',
+    gap: spacing.xs,
   },
-  shortcut: {
+  welcome: {
     flex: 1,
   },
   separator: {

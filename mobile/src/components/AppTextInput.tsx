@@ -8,10 +8,13 @@ interface AppTextInputProps extends TextInputProps {
   /** Validation message; replaces the helper text and marks the field invalid. */
   error?: string;
   helperText?: string;
+  /** Show no label above the field (it is still read by screen readers). */
+  hideLabel?: boolean;
 }
 
 export function AppTextInput({
   label,
+  hideLabel = false,
   error,
   helperText,
   editable = true,
@@ -25,9 +28,11 @@ export function AppTextInput({
 
   return (
     <View style={styles.container}>
-      <AppText variant="caption" color={colors.textSecondary}>
-        {label}
-      </AppText>
+      {!hideLabel && (
+        <AppText variant="caption" color={colors.textSecondary}>
+          {label}
+        </AppText>
+      )}
       <TextInput
         {...rest}
         accessibilityLabel={label}

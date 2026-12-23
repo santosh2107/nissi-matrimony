@@ -247,13 +247,13 @@ test('a profile sends, withdraws and shortlists, then shows contact once connect
     profile_id: 'p-2',
     note: undefined,
   });
-  expect(button('Remove from shortlist')).toBeTruthy();
+  expect(button('Shortlisted')).toBeTruthy();
 
   const remove = jest
     .spyOn(apiClient, 'delete')
     .mockResolvedValue({ data: {} });
   relation = { ...relation, connection_id: 'c-1' };
-  await press('Remove from shortlist'); // Reloads the state too.
+  await press('Shortlisted'); // Reloads the state too.
   expect(remove).toHaveBeenCalledWith('/shortlist/p-2');
   expect(screenText()).toContain('You are connected');
   await press('Show contact details');

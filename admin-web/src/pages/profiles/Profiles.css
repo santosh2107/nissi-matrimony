@@ -1,7 +1,7 @@
 .profiles {
   display: grid;
   gap: 16px;
-  max-width: 1100px;
+  min-width: 0;
 }
 
 .profiles__muted {
@@ -9,10 +9,37 @@
   font-weight: 400;
 }
 
+/*
+ * A row of filters or short fields with its button at the end, all lined up
+ * on their bottom edge. Fields keep a sensible width instead of filling the
+ * row, and wrap to the next line only when the window is narrow.
+ */
 .profiles__filters {
   display: flex;
   flex-wrap: wrap;
-  gap: 8px;
+  align-items: flex-end;
+  gap: 12px;
+}
+
+.profiles__filters > .profiles__field {
+  flex: 1 1 180px;
+  width: auto;
+  max-width: 280px;
+}
+
+/* A free-text search or long text gets more room than a dropdown. */
+.profiles__filters > .profiles__field--wide {
+  flex: 2 1 280px;
+  max-width: 460px;
+}
+
+.profiles__filters > .profiles__field:has(textarea) {
+  flex-basis: 100%;
+  max-width: none;
+}
+
+.profiles__filters > .profiles__button {
+  flex: none;
 }
 
 .profiles__filter,
@@ -20,24 +47,51 @@
   min-height: 40px;
   padding: 0 16px;
   font: inherit;
+  font-weight: 500;
   color: var(--color-text-primary);
   background: var(--color-surface);
   border: 1px solid var(--color-border);
-  border-radius: 8px;
+  border-radius: 10px;
   cursor: pointer;
+  transition:
+    background 0.15s ease,
+    border-color 0.15s ease,
+    box-shadow 0.15s ease,
+    transform 0.15s ease;
 }
 
-.profiles__filter--active {
+.profiles__filter:hover,
+.profiles__button:hover:not(:disabled) {
+  border-color: var(--color-primary);
   color: var(--color-primary);
-  background: var(--color-primary-light);
-  border-color: var(--color-primary);
 }
 
-.profiles__button--primary {
+/* Tabs: the chosen one is filled, like a selected pill. */
+.profiles__filter {
+  border-radius: 999px;
+}
+
+.profiles__filter--active,
+.profiles__filter--active:hover {
   color: var(--color-surface);
-  background: var(--color-primary);
-  border-color: var(--color-primary);
+  background: linear-gradient(135deg, var(--color-primary), var(--color-primary-dark));
+  border-color: transparent;
   font-weight: 600;
+  box-shadow: var(--shadow-sm);
+}
+
+.profiles__button--primary,
+.profiles__button--primary:hover:not(:disabled) {
+  color: var(--color-surface);
+  background: linear-gradient(135deg, var(--color-primary), var(--color-primary-dark));
+  border-color: transparent;
+  font-weight: 600;
+  box-shadow: var(--shadow-sm);
+}
+
+.profiles__button--primary:hover:not(:disabled) {
+  box-shadow: var(--shadow-md);
+  transform: translateY(-1px);
 }
 
 .profiles__button:disabled {
@@ -52,25 +106,58 @@
   outline-offset: 1px;
 }
 
+/* Separate borders so the rounded corners show. */
 .profiles__table {
   width: 100%;
-  border-collapse: collapse;
+  border-collapse: separate;
+  border-spacing: 0;
   background: var(--color-surface);
   border: 1px solid var(--color-border);
   border-radius: 12px;
   overflow: hidden;
+  box-shadow: var(--shadow-sm);
 }
 
 .profiles__table th,
 .profiles__table td {
-  padding: 10px 12px;
+  padding: 12px 16px;
   text-align: left;
+  vertical-align: middle;
   border-bottom: 1px solid var(--color-border);
 }
 
 .profiles__table th {
-  font-size: 13px;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
   color: var(--color-text-secondary);
+  background: var(--color-background);
+}
+
+.profiles__table tbody tr:last-child td {
+  border-bottom: 0;
+}
+
+.profiles__table tbody tr:hover {
+  background: var(--color-background);
+}
+
+/* Links in a table wear the brand colour, underlined only on hover. */
+.profiles__table a {
+  color: var(--color-primary);
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.profiles__table a:hover {
+  text-decoration: underline;
+}
+
+/* A column of row actions sits at the right edge. */
+.profiles__table td:last-child:has(button) {
+  text-align: right;
+  white-space: nowrap;
 }
 
 .profiles__thumbnail {
@@ -80,19 +167,39 @@
   border-radius: 8px;
 }
 
+/* Sits under the table's right edge, where tables usually page. */
 .profiles__pagination {
   display: flex;
   align-items: center;
+  justify-content: flex-end;
   gap: 16px;
 }
 
+/*
+ * Short fields placed straight in a card sit side by side in columns; a
+ * heading, text box, notice or row of buttons takes the full width.
+ */
 .profiles__card {
   display: grid;
-  gap: 12px;
-  padding: 20px;
+  /* At most four columns: each is at least a quarter of the row. */
+  grid-template-columns: repeat(auto-fill, minmax(max(220px, calc((100% - 48px) / 4)), 1fr));
+  gap: 12px 16px;
+  padding: 22px 24px;
   background: var(--color-surface);
   border: 1px solid var(--color-border);
+  border-radius: 16px;
+  box-shadow: var(--shadow-sm);
   border-radius: 12px;
+}
+
+.profiles__card > :not(.profiles__field),
+.profiles__card > .profiles__field:has(textarea) {
+  grid-column: 1 / -1;
+}
+
+/* A button keeps its own width instead of stretching across the card. */
+.profiles__card > .profiles__button {
+  justify-self: start;
 }
 
 .profiles__decision {
@@ -120,7 +227,8 @@
   padding: 12px 16px;
   background: var(--color-surface);
   border: 1px solid var(--color-warning);
-  border-radius: 8px;
+  border-left-width: 4px;
+  border-radius: 10px;
 }
 
 .profiles__notice--error,
@@ -186,13 +294,31 @@
   color: var(--color-text-primary);
   background: var(--color-surface);
   border: 1px solid var(--color-border);
-  border-radius: 8px;
+  border-radius: 10px;
+  transition:
+    border-color 0.15s ease,
+    box-shadow 0.15s ease;
+}
+
+/* A soft brand halo around the field being typed in. */
+.profiles__field input:focus,
+.profiles__field select:focus,
+.profiles__field textarea:focus {
+  border-color: var(--color-primary);
+  box-shadow: 0 0 0 3px var(--color-primary-light);
 }
 
 .profiles__field input:focus-visible,
 .profiles__field select:focus-visible {
   outline: 2px solid var(--color-primary);
   outline-offset: 1px;
+}
+
+/* Checkboxes side by side, wrapping when the row is full. */
+.profiles__checks {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 24px;
 }
 
 .profiles__check {
@@ -204,4 +330,44 @@
 
 .profiles__success {
   color: var(--color-success);
+}
+
+/* A page's own filter bar sits on the right, above the list it filters. */
+.profiles > form.profiles__filters {
+  justify-content: flex-end;
+}
+
+/* Fields in a form line up their boxes even when one label wraps. */
+.profiles__card > .profiles__field {
+  align-self: end;
+}
+
+/* Two groups of tabs share one line, with a gap between the groups. */
+.profiles__toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px 32px;
+}
+
+/*
+ * A page's search bar stays compact: dropdowns hold short words, so they
+ * need little room, and the boxes are a little shorter than form fields.
+ */
+.profiles > form.profiles__filters > .profiles__field {
+  flex: 0 1 170px;
+}
+
+.profiles > form.profiles__filters > .profiles__field--wide {
+  flex: 0 1 280px;
+}
+
+.profiles > form.profiles__filters input,
+.profiles > form.profiles__filters select,
+.profiles > form.profiles__filters .profiles__button {
+  min-height: 36px;
+  font-size: 14px;
+}
+
+.profiles__capitalize {
+  text-transform: capitalize;
 }

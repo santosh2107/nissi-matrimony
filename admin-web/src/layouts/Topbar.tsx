@@ -9,6 +9,7 @@ interface TopbarProps {
 export function Topbar({ onToggleSidebar }: TopbarProps) {
   const { state, signOut } = useStaffAuth();
   const [hasFailed, setFailed] = useState(false);
+  const email = state.status === 'signedIn' ? state.user.email : null;
 
   return (
     <header className="topbar">
@@ -21,8 +22,13 @@ export function Topbar({ onToggleSidebar }: TopbarProps) {
       </button>
       <div className="topbar__title">Admin Panel</div>
       {hasFailed && <div role="alert">Sign out failed. Try again.</div>}
-      {state.status === 'signedIn' && (
-        <div className="topbar__account">{state.user.email}</div>
+      {email && (
+        <div className="topbar__account">
+          <span className="topbar__avatar" aria-hidden="true">
+            {email.charAt(0).toUpperCase()}
+          </span>
+          <span>{email}</span>
+        </div>
       )}
       <button
         type="button"

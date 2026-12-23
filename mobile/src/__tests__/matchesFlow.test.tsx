@@ -179,7 +179,7 @@ test('matches show their score, and a profile explains it and takes feedback', a
     action: 'not_interested',
   });
   expect(screenText()).toContain('will not be suggested to you again');
-  await press('Not interested ✓');
+  await press('Not interested');
   expect(post).toHaveBeenLastCalledWith('/matches/feedback', {
     profile_id: 'p-2',
     action: 'clear',

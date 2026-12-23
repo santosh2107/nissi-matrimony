@@ -9,6 +9,7 @@ import {
 } from '../../services/api';
 import { formatDate, humanize } from '../profiles/labels';
 import { LoadError, Pagination } from '../shared/Pagination';
+import { StatusPill } from '../shared/StatusPill';
 import '../profiles/Profiles.css';
 
 type LoadState =
@@ -42,7 +43,7 @@ export function Members() {
     <div className="profiles">
       <h1>Members</h1>
       <form className="profiles__filters" onSubmit={search} role="search">
-        <label className="profiles__field">
+        <label className="profiles__field profiles__field--wide">
           Search
           <input
             value={draft.q}
@@ -120,11 +121,13 @@ export function Members() {
                   </td>
                   <td>{user.email ?? user.phone ?? '—'}</td>
                   <td>
-                    {humanize(user.status)}
+                    <StatusPill value={user.status} label={humanize(user.status)} />
                     {user.roles.some(role => role !== 'member') &&
                       ` (${user.roles.map(humanize).join(', ')})`}
                   </td>
-                  <td>{humanize(user.profile_status)}</td>
+                  <td>
+                    <StatusPill value={user.profile_status} label={humanize(user.profile_status)} />
+                  </td>
                   <td>{formatDate(user.last_active_at)}</td>
                 </tr>
               ))}

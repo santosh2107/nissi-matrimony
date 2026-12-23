@@ -92,20 +92,21 @@ function FeatureFields({
   onChange: (next: PlanFeatures) => void;
 }) {
   return (
-    <div className="profiles__filters">
-      {SWITCHES.map(([key, label]) => (
-        <label key={key} className="profiles__field">
-          <span>
+    <>
+      <div className="profiles__checks">
+        {SWITCHES.map(([key, label]) => (
+          <label key={key} className="profiles__check">
             <input
               type="checkbox"
               checked={value[key]}
               onChange={event => onChange({ ...value, [key]: event.target.checked })}
-            />{' '}
+            />
             {label}
-          </span>
-        </label>
-      ))}
-      <label className="profiles__field">
+          </label>
+        ))}
+      </div>
+      <div className="profiles__filters">
+      <label className="profiles__field profiles__field--wide">
         Interests a day (empty: free limit, 0: unlimited)
         <input
           type="number"
@@ -119,7 +120,8 @@ function FeatureFields({
           }
         />
       </label>
-    </div>
+      </div>
+    </>
   );
 }
 

@@ -50,6 +50,7 @@ export function ReportQueue() {
   return (
     <div className="profiles">
       <h1>Reports</h1>
+      <div className="profiles__toolbar">
       <div className="profiles__filters" role="tablist" aria-label="Kind">
         {KINDS.map(option => (
           <button
@@ -85,6 +86,7 @@ export function ReportQueue() {
             {REPORT_STATUS_LABELS[option]}
           </button>
         ))}
+      </div>
       </div>
 
       {state.status === 'loading' && <p className="profiles__muted">Loading…</p>}

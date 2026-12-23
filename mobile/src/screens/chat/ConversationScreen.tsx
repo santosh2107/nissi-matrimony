@@ -3,9 +3,7 @@ import {
   Alert,
   FlatList,
   Image,
-  KeyboardAvoidingView,
   Linking,
-  Platform,
   Pressable,
   StyleSheet,
   View,
@@ -16,10 +14,14 @@ import {
   AppButton,
   AppText,
   AppTextInput,
+  CameraIcon,
   Checkbox,
   EmptyState,
   ErrorState,
+  IconButton,
+  KeyboardAwareView,
   LoadingState,
+  SendIcon,
 } from '../../components';
 import { ChatStackParamList } from '../../navigation/types';
 import {
@@ -451,10 +453,7 @@ export function ConversationScreen({ navigation, route }: Props) {
   ].reverse();
 
   return (
-    <KeyboardAvoidingView
-      style={styles.screen}
-      behavior={Platform.OS === 'ios' ? 'padding' : undefined}
-    >
+    <KeyboardAwareView style={styles.screen}>
       {safety && (
         <SafetyPanel
           conversationId={conversationId}
@@ -522,27 +521,34 @@ export function ConversationScreen({ navigation, route }: Props) {
         </AppText>
       )}
       <View style={styles.composer}>
-        <View style={styles.grow}>
-          <AppTextInput
-            label="Message"
-            value={draft}
-            onChangeText={changeDraft}
-            placeholder={`Message ${name}`}
-            multiline
-          />
-        </View>
-        <View style={styles.composerButtons}>
-          <AppButton
+        <View style={styles.messageBox}>
+          <View style={styles.grow}>
+            <AppTextInput
+              label="Message"
+              hideLabel
+              value={draft}
+              onChangeText={changeDraft}
+              placeholder={`Message ${name}`}
+              multiline
+              style={styles.messageInput}
+            />
+          </View>
+          <IconButton
             label="Photo"
-            variant="outline"
+            icon={<CameraIcon color={colors.textSecondary} />}
             loading={uploading}
-            disabled={uploading}
             onPress={sendPhoto}
           />
-          <AppButton label="Send" disabled={!draft.trim()} onPress={sendText} />
         </View>
+        <IconButton
+          label="Send"
+          variant="filled"
+          icon={<SendIcon color={colors.textInverse} background={colors.primary} />}
+          disabled={!draft.trim()}
+          onPress={sendText}
+        />
       </View>
-    </KeyboardAvoidingView>
+    </KeyboardAwareView>
   );
 }
 
@@ -810,8 +816,25 @@ const styles = StyleSheet.create({
     borderTopColor: colors.border,
     backgroundColor: colors.surface,
   },
-  composerButtons: {
-    gap: spacing.xs,
+  // A rounded box holding the text and the camera, as chat apps draw it.
+  messageBox: {
+    flex: 1,
+    flexDirection: 'row',
+    alignItems: 'flex-end',
+    minHeight: 48,
+    paddingLeft: spacing.xs,
+    backgroundColor: colors.background,
+    borderWidth: 1,
+    borderColor: colors.border,
+    borderRadius: radius.lg,
+  },
+  messageInput: {
+    minHeight: 46,
+    maxHeight: 120,
+    paddingVertical: spacing.sm,
+    paddingHorizontal: spacing.sm,
+    borderWidth: 0,
+    backgroundColor: 'transparent',
   },
   grow: {
     flex: 1,

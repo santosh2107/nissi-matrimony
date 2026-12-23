@@ -1,4 +1,5 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useState, type ReactNode } from 'react';
+import { Link } from 'react-router-dom';
 import {
   fetchAdminDashboard,
   fetchHealth,
@@ -15,13 +16,78 @@ type LoadState<T> =
   | { status: 'success'; value: T }
   | { status: 'error'; message: string };
 
-function Figure({ label, value, hint }: { label: string; value: string | number; hint?: string }) {
+/** Whole-number share of a total, or null when there is nothing to divide. */
+function share(part: number, total: number): number | null {
+  return total > 0 ? Math.round((part / total) * 100) : null;
+}
+
+function Figure({
+  label,
+  value,
+  hint,
+  percent,
+  percentOf = 'of members',
+}: {
+  label: string;
+  value: string | number;
+  hint?: string;
+  /** Draws a thin bar showing this share of all members. */
+  percent?: number | null;
+  /** What the bar measures, read after the percentage. */
+  percentOf?: string;
+}) {
   return (
     <div className="dashboard__figure">
       <span className="dashboard__label">{label}</span>
       <strong className="dashboard__value">{value}</strong>
-      {hint && <span className="dashboard__hint">{hint}</span>}
+      {percent != null && (
+        <div
+          className="dashboard__meter"
+          role="meter"
+          aria-label={`${label}: ${percent}% ${percentOf}`}
+          aria-valuemin={0}
+          aria-valuemax={100}
+          aria-valuenow={percent}>
+          <span style={{ width: `${percent}%` }} />
+        </div>
+      )}
+      {(hint || percent != null) && (
+        <span className="dashboard__hint">
+          {[percent != null ? `${percent}% ${percentOf}` : null, hint].filter(Boolean).join(' · ')}
+        </span>
+      )}
     </div>
+  );
+}
+
+/** A queue that needs staff: its count and a link to work through it. */
+function Task({ label, count, to }: { label: string; count: number; to: string }) {
+  const waiting = count > 0;
+  return (
+    <Link to={to} className={`dashboard__task ${waiting ? 'dashboard__task--waiting' : ''}`}>
+      <span className="dashboard__label">{label}</span>
+      <strong className="dashboard__value">{count}</strong>
+      <span className="dashboard__action">{waiting ? 'Review now →' : 'All clear'}</span>
+    </Link>
+  );
+}
+
+function Section({ title, children }: { title: string; children: ReactNode }) {
+  return (
+    <section className="dashboard__section">
+      <h2 className="dashboard__heading">{title}</h2>
+      <div className="dashboard__grid">{children}</div>
+    </section>
+  );
+}
+
+function HealthBadge({ name, state }: { name: string; state: string }) {
+  const ok = state === 'up';
+  return (
+    <span className={`dashboard__badge ${ok ? 'dashboard__badge--ok' : 'dashboard__badge--error'}`}>
+      <span className="dashboard__dot" aria-hidden="true" />
+      {name}: {state}
+    </span>
   );
 }
 
@@ -61,8 +127,33 @@ export function Dashboard() {
   }, [load]);
 
   return (
-    <div>
-      <h1>Dashboard</h1>
+    <div className="dashboard">
+      <header className="dashboard__header">
+        <div>
+          <h1>Dashboard</h1>
+          {figures.status === 'success' && (
+            <p className="dashboard__subtitle">
+              Live figures; “active” and “new” cover the last {figures.value.window_days} days.
+            </p>
+          )}
+        </div>
+        <div className="dashboard__health" aria-label="Backend connectivity">
+          {health.status === 'loading' && <span className="dashboard__hint">Checking backend health…</span>}
+          {health.status === 'success' && (
+            <>
+              <HealthBadge name="Database" state={health.value.database} />
+              <HealthBadge name="Cache" state={health.value.cache} />
+            </>
+          )}
+          {health.status === 'error' && (
+            <span className="dashboard__badge dashboard__badge--error">
+              <span className="dashboard__dot" aria-hidden="true" />
+              Unable to reach backend: {health.message}
+            </span>
+          )}
+        </div>
+      </header>
+
       {figures.status === 'loading' && <p className="dashboard__subtitle">Loading figures…</p>}
       {figures.status === 'error' && (
         <LoadError
@@ -74,60 +165,47 @@ export function Dashboard() {
         />
       )}
       {figures.status === 'success' && <Figures data={figures.value} />}
-
-      <div className="dashboard__card">
-        <h2>Backend connectivity</h2>
-        {health.status === 'loading' && <p>Checking backend health…</p>}
-        {health.status === 'success' && (
-          <p className="dashboard__status dashboard__status--ok">
-            Database: {health.value.database} · Cache: {health.value.cache}
-          </p>
-        )}
-        {health.status === 'error' && (
-          <p className="dashboard__status dashboard__status--error">
-            Unable to reach backend: {health.message}
-          </p>
-        )}
-      </div>
     </div>
   );
 }
 
 function Figures({ data }: { data: AdminDashboard }) {
   const days = `last ${data.window_days} days`;
+  const total = data.members.total;
   const money = (paise: number) => formatMoney(paise, data.revenue?.currency ?? 'INR');
   return (
     <>
-      <p className="dashboard__subtitle">Live figures; “active” and “new” cover the {days}.</p>
-      <h2 className="dashboard__heading">Members</h2>
-      <div className="dashboard__grid">
-        <Figure label="Members" value={data.members.total} />
-        <Figure label="Active" value={data.members.active} hint={days} />
+      <Section title="Needs attention">
+        <Task label="Profiles waiting" count={data.profiles.pending} to="/profiles" />
+        {data.pending_verifications !== null && (
+          <Task label="ID checks waiting" count={data.pending_verifications} to="/verification" />
+        )}
+        {data.open_reports !== null && <Task label="Open reports" count={data.open_reports} to="/reports" />}
+      </Section>
+
+      <Section title="Members">
+        <Figure
+          label="Members"
+          value={total}
+          percent={share(data.profiles.approved, total)}
+          percentOf={`approved (${data.profiles.approved} profiles)`}
+        />
+        <Figure label="Active" value={data.members.active} percent={share(data.members.active, total)} hint={days} />
         <Figure label="New" value={data.members.new} hint={days} />
-        <Figure label="Premium" value={data.members.premium} hint="membership running now" />
-        <Figure label="Approved profiles" value={data.profiles.approved} />
-        <Figure label="Profiles waiting" value={data.profiles.pending} />
-      </div>
-      {(data.pending_verifications !== null || data.open_reports !== null) && (
-        <>
-          <h2 className="dashboard__heading">Queues</h2>
-          <div className="dashboard__grid">
-            {data.pending_verifications !== null && (
-              <Figure label="ID checks waiting" value={data.pending_verifications} />
-            )}
-            {data.open_reports !== null && <Figure label="Open reports" value={data.open_reports} />}
-          </div>
-        </>
-      )}
+        <Figure
+          label="Premium"
+          value={data.members.premium}
+          percent={share(data.members.premium, total)}
+          hint="membership running now"
+        />
+      </Section>
+
       {data.revenue && (
-        <>
-          <h2 className="dashboard__heading">Revenue</h2>
-          <div className="dashboard__grid">
-            <Figure label="Collected" value={money(data.revenue.recent_paise)} hint={days} />
-            <Figure label="Collected" value={money(data.revenue.total_paise)} hint="all time" />
-            <Figure label="Refunded" value={money(data.revenue.refunded_paise)} hint="all time" />
-          </div>
-        </>
+        <Section title="Revenue">
+          <Figure label="Collected" value={money(data.revenue.recent_paise)} hint={days} />
+          <Figure label="Collected" value={money(data.revenue.total_paise)} hint="all time" />
+          <Figure label="Refunded" value={money(data.revenue.refunded_paise)} hint="all time" />
+        </Section>
       )}
     </>
   );

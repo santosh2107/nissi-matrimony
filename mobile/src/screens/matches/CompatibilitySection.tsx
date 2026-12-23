@@ -105,20 +105,15 @@ export function CompatibilitySection({ profileId }: { profileId: string }) {
       </AppText>
       <View style={styles.actions}>
         <AppButton
-          label={
-            score.feedback === 'good_match' ? 'Good match ✓' : 'Good match'
-          }
+          // The chosen answer is filled in; the label stays the same so it fits.
+          label="Good match"
           variant={score.feedback === 'good_match' ? 'primary' : 'outline'}
           onPress={() => answer('good_match')}
           disabled={sending}
           style={styles.action}
         />
         <AppButton
-          label={
-            score.feedback === 'not_interested'
-              ? 'Not interested ✓'
-              : 'Not interested'
-          }
+          label="Not interested"
           variant={score.feedback === 'not_interested' ? 'primary' : 'outline'}
           onPress={() => answer('not_interested')}
           disabled={sending}
@@ -155,5 +150,7 @@ const styles = StyleSheet.create({
   },
   action: {
     flex: 1,
+    // Half-width buttons: less side padding keeps each label on one line.
+    paddingHorizontal: spacing.sm,
   },
 });

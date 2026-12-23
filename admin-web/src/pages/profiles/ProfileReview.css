@@ -1,0 +1,216 @@
+.review__back {
+  justify-self: start;
+  color: var(--color-primary);
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.review__back:hover {
+  text-decoration: underline;
+}
+
+/* Photo, name and facts, and completeness side by side across the top. */
+.review__hero {
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  align-items: center;
+  gap: 24px;
+  padding: 24px;
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: 16px;
+  box-shadow: var(--shadow-sm);
+}
+
+.review__portrait img,
+.review__portrait .avatar {
+  display: block;
+  width: 112px;
+  height: 112px;
+  object-fit: cover;
+  border-radius: 50%;
+  border: 3px solid var(--color-primary-light);
+}
+
+.review__identity {
+  display: grid;
+  gap: 10px;
+  min-width: 0;
+}
+
+.review__identity h1 {
+  margin: 0;
+}
+
+.review__facts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.review__facts li {
+  padding: 4px 12px;
+  border-radius: 999px;
+  background: var(--color-primary-light);
+  color: var(--color-primary-dark);
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.review__meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+  margin: 0;
+}
+
+/* The status as a pill: its word plus a colour, never colour alone. */
+.review__status {
+  padding: 4px 12px;
+  border-radius: 999px;
+  border: 1px solid currentColor;
+  font-size: 13px;
+}
+
+.review__status--approved {
+  color: var(--color-success);
+}
+
+.review__status--pending_approval {
+  color: var(--color-warning);
+}
+
+.review__status--rejected {
+  color: var(--color-error);
+}
+
+.review__status--draft {
+  color: var(--color-text-secondary);
+}
+
+.review__completion {
+  display: grid;
+  gap: 6px;
+  min-width: 180px;
+  text-align: right;
+}
+
+.review__completion strong {
+  font-size: 28px;
+  color: var(--color-text-primary);
+}
+
+.review__meter {
+  height: 8px;
+  border-radius: 999px;
+  background: var(--color-primary-light);
+  overflow: hidden;
+}
+
+.review__meter > span {
+  display: block;
+  height: 100%;
+  border-radius: 999px;
+  background: var(--color-primary);
+}
+
+/* Details fill the wide column; decision, photos and history sit beside them. */
+.review__layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(280px, 360px);
+  align-items: start;
+  gap: 16px;
+}
+
+.review__main,
+.review__side {
+  display: grid;
+  gap: 16px;
+  min-width: 0;
+}
+
+.review__side {
+  position: sticky;
+  top: 16px;
+}
+
+.review .profiles__card {
+  border-radius: 16px;
+  box-shadow: var(--shadow-sm);
+}
+
+.review .profiles__card h2 {
+  margin: 0;
+  font-size: 18px;
+}
+
+.review .profiles__details {
+  gap: 16px 24px;
+}
+
+.review .profiles__details dd {
+  font-weight: 600;
+}
+
+/* Photos as an even grid of tiles in the side column. */
+.review .profiles__photos {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+  gap: 12px;
+}
+
+.review .profiles__photos img {
+  width: 100%;
+  max-width: none;
+  aspect-ratio: 4 / 5;
+  object-fit: cover;
+}
+
+.review__timeline {
+  display: grid;
+  gap: 14px;
+  margin: 0;
+  padding: 0 0 0 18px;
+  list-style: none;
+  border-left: 2px solid var(--color-primary-light);
+}
+
+.review__timeline li {
+  position: relative;
+  display: grid;
+  gap: 2px;
+}
+
+.review__timeline li::before {
+  content: '';
+  position: absolute;
+  left: -24px;
+  top: 5px;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: var(--color-primary);
+}
+
+@media (max-width: 1000px) {
+  .review__hero {
+    grid-template-columns: auto 1fr;
+  }
+
+  .review__completion {
+    grid-column: 1 / -1;
+    text-align: left;
+  }
+
+  .review__layout {
+    grid-template-columns: 1fr;
+  }
+
+  .review__side {
+    position: static;
+  }
+}

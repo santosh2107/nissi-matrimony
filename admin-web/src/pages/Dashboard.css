@@ -1,59 +1,161 @@
+.dashboard {
+  display: grid;
+  gap: 8px;
+}
+
+/* Title on the left, backend status on the right. */
+.dashboard__header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px 24px;
+}
+
+.dashboard__header h1 {
+  margin-bottom: 4px;
+}
+
 .dashboard__subtitle {
   color: var(--color-text-secondary);
-  margin: 8px 0 24px;
+  margin: 0 0 8px;
 }
 
-.dashboard__card {
-  background: var(--color-surface);
+.dashboard__health {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  padding-top: 8px;
+}
+
+/* A status pill: coloured dot plus words, never colour alone. */
+.dashboard__badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 12px;
+  border-radius: 999px;
   border: 1px solid var(--color-border);
-  border-radius: 12px;
-  padding: 20px;
-  max-width: 480px;
-  margin-top: 24px;
+  background: var(--color-surface);
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--color-text-primary);
 }
 
-.dashboard__status {
-  margin: 8px 0 0;
-  font-weight: 500;
+.dashboard__dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
 }
 
-.dashboard__status--ok {
-  color: var(--color-success);
+.dashboard__badge--ok .dashboard__dot {
+  background: var(--color-success);
 }
 
-.dashboard__status--error {
+.dashboard__badge--error {
+  border-color: var(--color-error);
   color: var(--color-error);
 }
 
-.dashboard__heading {
-  margin: 24px 0 12px;
-  font-size: 16px;
+.dashboard__badge--error .dashboard__dot {
+  background: var(--color-error);
 }
 
+.dashboard__section {
+  margin-top: 16px;
+}
+
+.dashboard__heading {
+  margin: 0 0 12px;
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--color-text-secondary);
+}
+
+/* At most four tiles to a row. */
 .dashboard__grid {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
-  gap: 12px;
-  max-width: 1100px;
-  margin-bottom: 8px;
+  grid-template-columns: repeat(auto-fill, minmax(max(200px, calc((100% - 48px) / 4)), 1fr));
+  gap: 16px;
 }
 
-.dashboard__figure {
+.dashboard__figure,
+.dashboard__task {
   display: grid;
-  gap: 4px;
-  padding: 16px;
+  align-content: start;
+  gap: 6px;
+  padding: 18px 20px;
   background: var(--color-surface);
   border: 1px solid var(--color-border);
   border-radius: 12px;
+  box-shadow: var(--shadow-sm);
 }
 
-.dashboard__label,
+.dashboard__label {
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--color-text-secondary);
+}
+
 .dashboard__hint {
   font-size: 13px;
   color: var(--color-text-secondary);
 }
 
 .dashboard__value {
-  font-size: 24px;
+  font-size: 30px;
+  line-height: 1.15;
+  font-weight: 700;
+  color: var(--color-text-primary);
+}
+
+/* Share of all members: one hue on a light track. */
+.dashboard__meter {
+  height: 6px;
+  border-radius: 999px;
+  background: var(--color-primary-light);
+  overflow: hidden;
+}
+
+.dashboard__meter > span {
+  display: block;
+  height: 100%;
+  border-radius: 999px;
+  background: var(--color-primary);
+}
+
+/* A queue tile is a link into that queue. */
+.dashboard__task {
+  text-decoration: none;
+  color: inherit;
+  border-left: 4px solid var(--color-success);
+  transition:
+    box-shadow 0.15s ease,
+    transform 0.15s ease;
+}
+
+.dashboard__task:hover {
+  box-shadow: var(--shadow-md);
+  transform: translateY(-1px);
+}
+
+.dashboard__task:focus-visible {
+  outline: 2px solid var(--color-primary);
+  outline-offset: 2px;
+}
+
+.dashboard__task--waiting {
+  border-left-color: var(--color-secondary);
+}
+
+.dashboard__action {
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--color-success);
+}
+
+.dashboard__task--waiting .dashboard__action {
   color: var(--color-primary);
 }

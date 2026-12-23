@@ -1,0 +1,83 @@
+/* Title and note on the left, the date range on the right of the same row. */
+.exports__header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 16px 32px;
+  /* Breathing room between the heading block and the tiles below it. */
+  margin-bottom: 16px;
+}
+
+.exports__header h1 {
+  margin-bottom: 6px;
+}
+
+.exports__header p {
+  margin: 0;
+}
+
+/* Both dates sit side by side; the row never folds them under each other. */
+.exports__dates {
+  flex-wrap: nowrap;
+}
+
+.exports__dates > .profiles__field {
+  flex: none;
+  width: 190px;
+}
+
+/* One tile per export, up to four to a row. */
+.exports__grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(max(240px, calc((100% - 48px) / 4)), 1fr));
+  gap: 16px;
+}
+
+.exports__tile {
+  display: grid;
+  grid-template-rows: auto auto 1fr auto;
+  gap: 10px;
+  padding: 22px;
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: 16px;
+  box-shadow: var(--shadow-sm);
+  transition:
+    box-shadow 0.15s ease,
+    transform 0.15s ease;
+}
+
+.exports__tile:hover {
+  box-shadow: var(--shadow-md);
+  transform: translateY(-2px);
+}
+
+.exports__tile h2 {
+  margin: 0;
+  font-size: 18px;
+}
+
+.exports__tile p {
+  margin: 0;
+  font-size: 14px;
+}
+
+.exports__tile .profiles__button {
+  justify-self: start;
+}
+
+.exports__icon {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border-radius: 12px;
+  background: var(--color-primary-light);
+  color: var(--color-primary);
+}
+
+.exports__icon svg {
+  width: 22px;
+  height: 22px;
+}

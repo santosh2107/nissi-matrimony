@@ -1,5 +1,6 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { render, screen, waitFor } from '@testing-library/react';
+import { MemoryRouter } from 'react-router-dom';
 import { Dashboard } from './Dashboard';
 import { apiClient } from '../services/api';
 
@@ -31,7 +32,11 @@ describe('Dashboard', () => {
 
   it('shows live figures and backend health', async () => {
     mockApi(FIGURES);
-    render(<Dashboard />);
+    render(
+      <MemoryRouter>
+        <Dashboard />
+      </MemoryRouter>,
+    );
 
     expect(screen.getByText('Checking backend health…')).toBeInTheDocument();
     await waitFor(() => expect(screen.getByText(/Database: up/)).toBeInTheDocument());
@@ -48,7 +53,11 @@ describe('Dashboard', () => {
       open_reports: null,
       revenue: { currency: 'INR', recent_paise: 49900, total_paise: 99800, refunded_paise: 0 },
     });
-    render(<Dashboard />);
+    render(
+      <MemoryRouter>
+        <Dashboard />
+      </MemoryRouter>,
+    );
     expect(await screen.findByText('Revenue')).toBeInTheDocument();
     expect(screen.getByText('₹499.00')).toBeInTheDocument();
     expect(screen.queryByText('Open reports')).toBeNull();
@@ -56,7 +65,11 @@ describe('Dashboard', () => {
 
   it('offers a retry when the figures fail to load', async () => {
     vi.spyOn(apiClient, 'get').mockRejectedValue(new Error('Network down'));
-    render(<Dashboard />);
+    render(
+      <MemoryRouter>
+        <Dashboard />
+      </MemoryRouter>,
+    );
     expect(await screen.findByText('Try again')).toBeInTheDocument();
   });
 });

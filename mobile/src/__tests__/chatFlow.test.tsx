@@ -6,7 +6,7 @@ import React from 'react';
 import { AxiosError, AxiosResponse } from 'axios';
 import ReactTestRenderer from 'react-test-renderer';
 import { NavigationContainer } from '@react-navigation/native';
-import { AppButton, AppTextInput } from '../components';
+import { AppButton, AppTextInput, IconButton } from '../components';
 import { ChatNavigator } from '../navigation/ChatNavigator';
 import {
   apiClient,
@@ -192,9 +192,10 @@ async function typeText(text: string) {
 }
 
 async function press(label: string) {
-  const found = app.root
-    .findAllByType(AppButton)
-    .filter(node => node.props.label === label);
+  const found = [
+    ...app.root.findAllByType(AppButton),
+    ...app.root.findAllByType(IconButton),
+  ].filter(node => node.props.label === label);
   await act(async () => found[found.length - 1]!.props.onPress());
 }
 

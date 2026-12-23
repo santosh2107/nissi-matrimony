@@ -9,6 +9,7 @@ import {
 } from '../../services/api';
 import { ConfirmButton } from '../shared/Confirm';
 import { LoadError } from '../shared/Pagination';
+import { StatusPill } from '../shared/StatusPill';
 import '../profiles/Profiles.css';
 
 type LoadState =
@@ -66,6 +67,11 @@ export function MasterData() {
   return (
     <div className="profiles">
       <h1>Master data</h1>
+      <NewItem
+        category={category}
+        parentId={category === 'city' ? stateId : null}
+        onCreated={load}
+      />
       <div className="profiles__filters" role="tablist">
         {CATEGORIES.map(item => (
           <button
@@ -118,7 +124,12 @@ export function MasterData() {
               <tr key={item.id}>
                 <td>{item.label}</td>
                 <td>{item.sort_order}</td>
-                <td>{item.is_active ? 'Shown' : 'Switched off'}</td>
+                <td>
+                  <StatusPill
+                    value={item.is_active ? 'shown' : 'switched_off'}
+                    label={item.is_active ? 'Shown' : 'Switched off'}
+                  />
+                </td>
                 <td>
                   <ConfirmButton
                     danger={item.is_active}
@@ -136,18 +147,13 @@ export function MasterData() {
           </tbody>
         </table>
       )}
-      <NewItem
-        category={category}
-        parentId={category === 'city' ? stateId : null}
-        onCreated={load}
-      />
     </div>
   );
 }
 
 function NewItem(props: { category: MasterCategory; parentId: string | null; onCreated: () => void }) {
   const [label, setLabel] = useState('');
-  const [order, setOrder] = useState('0');
+  const [order, setOrder] = useState('');
   const [error, setError] = useState<string | null>(null);
 
   const submit = async (event: FormEvent) => {
@@ -161,6 +167,7 @@ function NewItem(props: { category: MasterCategory; parentId: string | null; onC
         sort_order: Number(order) || 0,
       });
       setLabel('');
+      setOrder('');
       props.onCreated();
     } catch (failure) {
       setError(normalizeApiError(failure).message);
@@ -169,7 +176,7 @@ function NewItem(props: { category: MasterCategory; parentId: string | null; onC
 
   return (
     <form className="profiles__card" onSubmit={submit}>
-      <h2>Add to this list</h2>
+      <h2>Add to {CATEGORIES.find(item => item.value === props.category)?.label ?? 'this list'}</h2>
       <div className="profiles__filters">
         <label className="profiles__field">
           Name
@@ -177,12 +184,12 @@ function NewItem(props: { category: MasterCategory; parentId: string | null; onC
         </label>
         <label className="profiles__field">
           Order
-          <input type="number" min={0} max={10000} value={order} onChange={event => setOrder(event.target.value)} />
+          <input type="number" min={0} max={10000} value={order} placeholder="0" onChange={event => setOrder(event.target.value)} />
         </label>
+        <button className="profiles__button profiles__button--primary" type="submit">
+          Add
+        </button>
       </div>
-      <button className="profiles__button profiles__button--primary" type="submit">
-        Add
-      </button>
       {error && (
         <p className="profiles__error" role="alert">
           {error}

@@ -8,6 +8,7 @@ import {
   type ReviewQueuePage,
 } from '../../services/api';
 import { formatDate, STATUS_LABELS } from './labels';
+import { Avatar } from '../shared/Avatar';
 import './Profiles.css';
 
 type LoadState =
@@ -108,7 +109,7 @@ export function ProfileQueue() {
                         alt=""
                       />
                     ) : (
-                      <span className="profiles__muted">None</span>
+                      <Avatar gender={item.gender} />
                     )}
                   </td>
                   <td>
@@ -116,7 +117,7 @@ export function ProfileQueue() {
                   </td>
                   <td>{item.full_name ?? '—'}</td>
                   <td>{item.age ?? '—'}</td>
-                  <td>{item.gender ?? '—'}</td>
+                  <td className="profiles__capitalize">{item.gender ?? '—'}</td>
                   <td>{item.city ?? '—'}</td>
                   <td>{formatDate(item.submitted_at)}</td>
                 </tr>

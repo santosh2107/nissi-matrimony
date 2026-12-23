@@ -7,6 +7,7 @@ import {
   Card,
   Checkbox,
   ChoiceChips,
+  StarIcon,
 } from '../../components';
 import {
   chatService,
@@ -199,21 +200,53 @@ export function ProfileActions({
       ],
     );
 
+  // A star with a word sits beside the main action, as on social apps; the
+  // word keeps it clear to members who do not know the icon.
+  const shortlist = (
+    <AppButton
+      label={relation.shortlisted ? 'Shortlisted' : 'Shortlist'}
+      variant="outline"
+      icon={
+        <StarIcon
+          color={relation.shortlisted ? colors.secondary : colors.primary}
+          filled={relation.shortlisted}
+        />
+      }
+      style={styles.shortlist}
+      disabled={busy}
+      onPress={() =>
+        relation.shortlisted
+          ? run(
+              () => connectionService.removeFromShortlist(profileId),
+              'Removed from your shortlist.',
+            )
+          : run(
+              () => connectionService.addToShortlist(profileId),
+              'Added to your shortlist. Only you can see it.',
+            )
+      }
+    />
+  );
+
   return (
     <Card style={styles.card}>
       <AppText variant="subheading">Interest</AppText>
       {relation.connection_id ? (
         <>
           <AppText color={colors.success}>You are connected.</AppText>
-          <AppButton
-            label="Send message"
-            disabled={busy}
-            onPress={() =>
-              run(async () => {
-                onOpenChat((await chatService.start(profileId)).id);
-              }, '')
-            }
-          />
+          <View style={styles.row}>
+            <AppButton
+              label="Send message"
+              style={styles.grow}
+              disabled={busy}
+              onPress={() =>
+                run(async () => {
+                  onOpenChat((await chatService.start(profileId)).id);
+                }, '')
+              }
+            />
+            {shortlist}
+          </View>
           {contact ? (
             <ContactDetails contact={contact} />
           ) : (
@@ -249,30 +282,39 @@ export function ProfileActions({
               onPress={() => answer('reject', 'Interest declined.')}
             />
           </View>
+          <View style={styles.alone}>{shortlist}</View>
         </>
       ) : pending ? (
         <>
           <AppText>Interest sent. Waiting for a reply.</AppText>
-          <AppButton
-            label="Withdraw interest"
-            variant="outline"
-            disabled={busy}
-            onPress={() => answer('withdraw', 'Interest withdrawn.')}
-          />
+          <View style={styles.row}>
+            <AppButton
+              label="Withdraw interest"
+              variant="outline"
+              style={styles.grow}
+              disabled={busy}
+              onPress={() => answer('withdraw', 'Interest withdrawn.')}
+            />
+            {shortlist}
+          </View>
         </>
       ) : (
         <>
-          <AppButton
-            label="Send interest"
-            loading={busy}
-            disabled={busy || !relation.can_send_interest}
-            onPress={() =>
-              run(
-                () => connectionService.sendInterest(profileId),
-                'Interest sent.',
-              )
-            }
-          />
+          <View style={styles.row}>
+            <AppButton
+              label="Send interest"
+              style={styles.grow}
+              loading={busy}
+              disabled={busy || !relation.can_send_interest}
+              onPress={() =>
+                run(
+                  () => connectionService.sendInterest(profileId),
+                  'Interest sent.',
+                )
+              }
+            />
+            {shortlist}
+          </View>
           {relation.interest_blocked_by ? (
             <AppText variant="caption" color={colors.textSecondary}>
               {BLOCKER_TEXT[relation.interest_blocked_by]}
@@ -288,22 +330,6 @@ export function ProfileActions({
       )}
       {!!notice && <AppText color={colors.primary}>{notice}</AppText>}
 
-      <AppButton
-        label={relation.shortlisted ? 'Remove from shortlist' : 'Shortlist'}
-        variant="secondary"
-        disabled={busy}
-        onPress={() =>
-          relation.shortlisted
-            ? run(
-                () => connectionService.removeFromShortlist(profileId),
-                'Removed from your shortlist.',
-              )
-            : run(
-                () => connectionService.addToShortlist(profileId),
-                'Added to your shortlist. Only you can see it.',
-              )
-        }
-      />
       {reporting ? (
         <ReportForm
           profileId={profileId}
@@ -318,18 +344,19 @@ export function ProfileActions({
           }}
         />
       ) : (
-        <View style={styles.row}>
+        // Quiet links, apart from the main actions, so they are not tapped
+        // by mistake; Block still asks before it acts.
+        <View style={styles.safetyLinks}>
           <AppButton
             label="Report"
-            variant="outline"
-            style={styles.grow}
+            variant="danger"
             disabled={busy}
             onPress={() => setReporting(true)}
           />
+          <AppText color={colors.textDisabled}>·</AppText>
           <AppButton
             label="Block"
-            variant="outline"
-            style={styles.grow}
+            variant="danger"
             disabled={busy}
             onPress={confirmBlock}
           />
@@ -434,6 +461,22 @@ const styles = StyleSheet.create({
   },
   grow: {
     flex: 1,
+    // Room for the label beside the Shortlist button on small phones.
+    paddingHorizontal: spacing.sm,
+  },
+  shortlist: {
+    paddingHorizontal: spacing.sm,
+  },
+  alone: {
+    alignSelf: 'flex-start',
+  },
+  safetyLinks: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    paddingTop: spacing.xs,
+    borderTopWidth: StyleSheet.hairlineWidth,
+    borderTopColor: colors.divider,
   },
   contact: {
     gap: spacing.xs,

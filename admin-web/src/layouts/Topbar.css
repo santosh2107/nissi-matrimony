@@ -1,10 +1,14 @@
+/* Stays at the top while the page scrolls. */
 .topbar {
-  height: 56px;
+  position: sticky;
+  top: 0;
+  z-index: 10;
+  height: 64px;
   flex-shrink: 0;
   display: flex;
   align-items: center;
   gap: 16px;
-  padding: 0 24px;
+  padding: 0 32px;
   background: var(--color-surface);
   border-bottom: 1px solid var(--color-border);
 }
@@ -19,28 +23,63 @@
 }
 
 .topbar__title {
-  font-weight: 600;
   flex: 1;
+  font-size: 15px;
+  font-weight: 700;
+  color: var(--color-primary-dark);
 }
 
 .topbar__account {
+  display: flex;
+  align-items: center;
+  gap: 10px;
   color: var(--color-text-secondary);
   font-size: 14px;
 }
 
+.topbar__avatar {
+  display: grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, var(--color-primary), var(--color-primary-dark));
+  color: var(--color-surface);
+  font-weight: 700;
+}
+
 .topbar__sign-out {
-  padding: 8px 12px;
+  padding: 8px 14px;
   font: inherit;
   font-size: 14px;
+  font-weight: 600;
   color: var(--color-primary);
-  background: transparent;
+  background: var(--color-surface);
   border: 1px solid var(--color-border);
-  border-radius: 8px;
+  border-radius: 10px;
   cursor: pointer;
+  transition: background 0.15s ease;
+}
+
+.topbar__sign-out:hover {
+  background: var(--color-primary-light);
+}
+
+.topbar__sign-out:focus-visible {
+  outline: 2px solid var(--color-primary);
+  outline-offset: 1px;
 }
 
 @media (max-width: 900px) {
+  .topbar {
+    padding: 0 16px;
+  }
+
   .topbar__menu-button {
     display: block;
+  }
+
+  .topbar__account > span:last-child {
+    display: none;
   }
 }

@@ -22,6 +22,10 @@
   /* Behind a dialog: the text colour at 45% opacity. */
   --color-overlay: rgb(43 15 39 / 45%);
 
+  /* Card shadows: the text colour, faint. */
+  --shadow-sm: 0 1px 2px rgb(43 15 39 / 4%);
+  --shadow-md: 0 4px 14px rgb(43 15 39 / 10%);
+
   --font-sans: system-ui, 'Segoe UI', Roboto, sans-serif;
 
   color-scheme: light;
@@ -49,4 +53,11 @@ h2,
 h3 {
   margin: 0;
   font-weight: 600;
+}
+
+/* Checkboxes, radios and range sliders take the brand colour when selected. */
+input[type='checkbox'],
+input[type='radio'],
+input[type='range'] {
+  accent-color: var(--color-primary);
 }

@@ -194,7 +194,7 @@ function PaymentCard({ payment, onChange }: { payment: AdminPayment; onChange: (
             Refund amount (empty: the rest, {money(left)})
             <input value={amount} inputMode="decimal" onChange={event => setAmount(event.target.value)} />
           </label>
-          <label className="profiles__field">
+          <label className="profiles__field profiles__field--wide">
             Reason
             <input value={reason} onChange={event => setReason(event.target.value)} />
           </label>

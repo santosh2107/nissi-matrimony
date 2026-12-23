@@ -1,0 +1,15 @@
+.avatar {
+  display: block;
+  border-radius: 8px;
+  background: var(--color-primary-light);
+}
+
+/* A white figure with plum hair reads clearly even at thumbnail size. */
+.avatar__figure {
+  fill: var(--color-surface);
+}
+
+.avatar__hair {
+  fill: var(--color-primary);
+  opacity: 0.8;
+}
