@@ -3,6 +3,7 @@ import { Image, Pressable, StyleSheet, View } from 'react-native';
 import { mediaUrl, ProfileCard } from '../services/api';
 import { colors, radius, spacing } from '../theme';
 import { AppText } from './AppText';
+import { PersonPlaceholder } from './PersonPlaceholder';
 
 interface ProfileCardItemProps {
   card: ProfileCard;
@@ -48,11 +49,7 @@ export function ProfileCardItem({
           />
         ) : (
           <View style={[styles.photo, styles.noPhoto]}>
-            <View style={styles.initialsRing}>
-              <AppText variant="displayLg" color={colors.textInverse}>
-                {name.charAt(0).toUpperCase()}
-              </AppText>
-            </View>
+            <PersonPlaceholder gender={card.gender} size={176} />
           </View>
         )}
 
@@ -164,16 +161,8 @@ const styles = StyleSheet.create({
   noPhoto: {
     alignItems: 'center',
     justifyContent: 'center',
-    backgroundColor: colors.primary,
-  },
-  initialsRing: {
-    width: 112,
-    height: 112,
-    borderRadius: radius.pill,
-    borderWidth: 2,
-    borderColor: colors.textInverse,
-    alignItems: 'center',
-    justifyContent: 'center',
+    backgroundColor: colors.primaryLight,
+    paddingBottom: spacing.xxl,
   },
   topRow: {
     position: 'absolute',

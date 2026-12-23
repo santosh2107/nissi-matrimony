@@ -40,6 +40,8 @@ export interface ProfileCard {
   profile_id: string;
   full_name: string | null;
   age: number | null;
+  /** 'male' or 'female'; picks the stand-in figure when there is no photo. */
+  gender?: string | null;
   height_cm: number | null;
   marital_status: MaritalStatus | null;
   religion: string | null;

@@ -186,13 +186,14 @@ export function MatchesScreen({ navigation }: Props) {
           Your matches
         </AppText>
         <AppText variant="caption" color={colors.primaryLight}>
-          Suggested from your partner preferences. A match score shows how well
-          your preferences line up; it does not predict a successful marriage.
+          Suggested from your partner preferences
         </AppText>
       </View>
       <HomeNotices onOpen={link => openDeepLink(navigation, link)} />
       <ChoiceChips
         label="Show"
+        hideLabel
+        scroll
         options={MODES}
         value={mode}
         onChange={setMode}
@@ -241,7 +242,18 @@ export function MatchesScreen({ navigation }: Props) {
           />
         }
         ListFooterComponent={
-          loadingMore ? <LoadingState message="Loading more…" /> : undefined
+          loadingMore ? (
+            <LoadingState message="Loading more…" />
+          ) : results.status === 'ready' && results.page.total > 0 ? (
+            <AppText
+              variant="caption"
+              color={colors.textSecondary}
+              style={styles.footnote}
+            >
+              A match score shows how well your preferences line up; it does
+              not predict a successful marriage.
+            </AppText>
+          ) : undefined
         }
         ItemSeparatorComponent={Separator}
         contentContainerStyle={styles.list}
@@ -324,7 +336,7 @@ const styles = StyleSheet.create({
     marginTop: -spacing.md,
     paddingHorizontal: spacing.md,
     paddingBottom: spacing.lg,
-    gap: spacing.sm,
+    gap: spacing.xs,
     backgroundColor: colors.primary,
     borderBottomLeftRadius: radius.lg,
     borderBottomRightRadius: radius.lg,
@@ -336,6 +348,12 @@ const styles = StyleSheet.create({
   },
   welcome: {
     flex: 1,
+  },
+  footnote: {
+    textAlign: 'center',
+    marginTop: spacing.lg,
+    marginBottom: spacing.md,
+    paddingHorizontal: spacing.md,
   },
   countRow: {
     flexDirection: 'row',

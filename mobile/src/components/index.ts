@@ -25,3 +25,4 @@ export { LoadingState, ErrorState, EmptyState } from './StateViews';
 export { InfoSection } from './InfoSection';
 export type { InfoRow } from './InfoSection';
 export { ProfileCardItem } from './ProfileCardItem';
+export { PersonPlaceholder } from './PersonPlaceholder';

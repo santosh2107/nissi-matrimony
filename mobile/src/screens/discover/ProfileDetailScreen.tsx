@@ -14,6 +14,7 @@ import {
   InfoRow,
   InfoSection,
   LoadingState,
+  PersonPlaceholder,
 } from '../../components';
 import {
   BottomTabParamList,
@@ -169,6 +170,7 @@ function ProfileView({ profile }: { profile: PublicProfile }) {
         </ScrollView>
       ) : (
         <View style={[styles.photo, styles.noPhoto, { width: photoWidth }]}>
+          <PersonPlaceholder gender={profile.gender} size={photoWidth * 0.4} />
           <AppText color={colors.textSecondary}>No photo to show</AppText>
         </View>
       )}
@@ -227,9 +229,11 @@ const styles = StyleSheet.create({
     backgroundColor: colors.disabledBackground,
   },
   noPhoto: {
-    aspectRatio: 2,
+    aspectRatio: 1.4,
     alignItems: 'center',
     justifyContent: 'center',
+    gap: spacing.sm,
+    backgroundColor: colors.primaryLight,
   },
   title: {
     gap: spacing.xs,

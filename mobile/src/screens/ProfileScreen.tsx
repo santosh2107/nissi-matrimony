@@ -68,6 +68,7 @@ export function ProfileScreen({ navigation }: Props) {
               size={72}
               uri={primary ? mediaUrl(primary.thumbnail_url) : undefined}
               initials={initialsOf(profile.full_name)}
+              gender={profile.gender}
             />
             <View style={styles.headerText}>
               <AppText variant="subheading">
@@ -127,7 +128,7 @@ export function ProfileScreen({ navigation }: Props) {
               onPress={() => open(step.route)}
             />
           ))}
-          <ListItem label="Privacy" onPress={() => open('Privacy')} />
+          <ListItem label="Privacy" last onPress={() => open('Privacy')} />
         </Card>
 
         <AppText variant="overline" color={colors.textSecondary}>
@@ -140,6 +141,7 @@ export function ProfileScreen({ navigation }: Props) {
           />
           <ListItem
             label="Payment history"
+            last
             onPress={() => navigation.navigate('PaymentHistory')}
           />
         </Card>
@@ -150,6 +152,7 @@ export function ProfileScreen({ navigation }: Props) {
         <Card style={styles.list}>
           <ListItem
             label="Notification settings"
+            last
             onPress={() => navigation.navigate('NotificationSettings')}
           />
         </Card>
@@ -164,6 +167,7 @@ export function ProfileScreen({ navigation }: Props) {
           />
           <ListItem
             label="Blocked members"
+            last
             onPress={() => navigation.navigate('BlockedMembers')}
           />
         </Card>
@@ -172,10 +176,11 @@ export function ProfileScreen({ navigation }: Props) {
           HELP & INFORMATION
         </AppText>
         <Card style={styles.list}>
-          {INFO_PAGES.map(page => (
+          {INFO_PAGES.map((page, index) => (
             <ListItem
               key={page.slug}
               label={page.title}
+              last={index === INFO_PAGES.length - 1}
               onPress={() => navigation.navigate('InfoPage', page)}
             />
           ))}
@@ -200,15 +205,43 @@ function initialsOf(name: string | null): string {
   return (parts[0]?.[0] ?? '?') + (parts[1]?.[0] ?? '');
 }
 
-function ListItem({ label, onPress }: { label: string; onPress: () => void }) {
+function ListItem({
+  label,
+  onPress,
+  danger = false,
+  chevron = true,
+  disabled = false,
+  last = false,
+}: {
+  label: string;
+  onPress: () => void;
+  /** Red text, for harmful actions such as deleting the account. */
+  danger?: boolean;
+  /** Show the arrow; actions that do not open a screen leave it out. */
+  chevron?: boolean;
+  disabled?: boolean;
+  /** The last row of a card draws no line under it. */
+  last?: boolean;
+}) {
   return (
     <Pressable
       accessibilityRole="button"
+      accessibilityState={{ disabled }}
+      disabled={disabled}
       onPress={onPress}
-      style={({ pressed }) => [styles.item, pressed && styles.pressed]}
+      style={({ pressed }) => [
+        styles.item,
+        last && styles.itemLast,
+        (pressed || disabled) && styles.pressed,
+      ]}
     >
-      <AppText>{label}</AppText>
-      <AppText color={colors.textSecondary}>›</AppText>
+      <AppText
+        variant={danger ? 'bodyStrong' : 'body'}
+        color={danger ? colors.error : colors.textPrimary}
+      >
+        {label}
+      </AppText>
+      {chevron && <AppText color={colors.textSecondary}>›</AppText>}
     </Pressable>
   );
 }
@@ -237,29 +270,34 @@ function AccountActions() {
       <AppText variant="overline" color={colors.textSecondary}>
         ACCOUNT
       </AppText>
-      <Card>
-        <AppText variant="caption" color={colors.textSecondary}>
-          Signed in as
-        </AppText>
-        <AppText variant="subheading">{user?.phone ?? user?.email}</AppText>
+      <Card style={styles.list}>
+        <View style={styles.signedIn}>
+          <AppText variant="caption" color={colors.textSecondary}>
+            Signed in as
+          </AppText>
+          <AppText variant="bodyStrong">{user?.phone ?? user?.email}</AppText>
+        </View>
+        <ListItem
+          label="Sign out"
+          chevron={false}
+          disabled={isSubmitting}
+          onPress={() => submit(() => signOut())}
+        />
+        <ListItem
+          label="Sign out on all devices"
+          chevron={false}
+          disabled={isSubmitting}
+          onPress={() => submit(() => signOut(true))}
+        />
+        <ListItem
+          label="Delete account"
+          danger
+          chevron={false}
+          last
+          disabled={isSubmitting}
+          onPress={confirmDeletion}
+        />
       </Card>
-      <AppButton
-        label="Sign out"
-        disabled={isSubmitting}
-        onPress={() => submit(() => signOut())}
-      />
-      <AppButton
-        label="Sign out on all devices"
-        variant="outline"
-        disabled={isSubmitting}
-        onPress={() => submit(() => signOut(true))}
-      />
-      <AppButton
-        label="Delete account"
-        variant="danger"
-        disabled={isSubmitting}
-        onPress={confirmDeletion}
-      />
       {!!errors.message && (
         <AppText color={colors.error}>{errors.message}</AppText>
       )}
@@ -295,6 +333,15 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
+    borderBottomWidth: 1,
+    borderBottomColor: colors.divider,
+  },
+  itemLast: {
+    borderBottomWidth: 0,
+  },
+  signedIn: {
+    paddingVertical: spacing.md,
+    gap: spacing.xs,
     borderBottomWidth: 1,
     borderBottomColor: colors.divider,
   },

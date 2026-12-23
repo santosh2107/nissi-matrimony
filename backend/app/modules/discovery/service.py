@@ -325,6 +325,7 @@ class DiscoveryService:
             profile_id=public_profile_id(profile),
             full_name=profile.full_name,
             age=age_on(date.today(), profile.user.date_of_birth),
+            gender=profile.user.gender,
             height_cm=profile.height_cm,
             marital_status=profile.marital_status,
             religion=profile.religion,

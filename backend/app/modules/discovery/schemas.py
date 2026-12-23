@@ -86,6 +86,7 @@ class ProfileCard(BaseModel):
     profile_id: str
     full_name: str | None
     age: int | None
+    gender: str | None
     height_cm: int | None
     marital_status: MaritalStatus | None
     religion: str | None

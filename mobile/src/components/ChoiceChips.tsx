@@ -11,6 +11,8 @@ interface ChoiceChipsProps<T extends string> {
   error?: string;
   /** Keep the chips on one line that scrolls sideways instead of wrapping. */
   scroll?: boolean;
+  /** Leave the label to screen readers only, where the chips explain themselves. */
+  hideLabel?: boolean;
 }
 
 /** Single choice from a few short options. */
@@ -21,6 +23,7 @@ export function ChoiceChips<T extends string>({
   onChange,
   error,
   scroll = false,
+  hideLabel = false,
 }: ChoiceChipsProps<T>) {
   const chips = options.map(option => {
     const isSelected = option.value === value;
@@ -44,9 +47,11 @@ export function ChoiceChips<T extends string>({
       style={styles.container}
       accessibilityRole="radiogroup"
       accessibilityLabel={label}>
-      <AppText variant="caption" color={colors.textSecondary}>
-        {label}
-      </AppText>
+      {!hideLabel && (
+        <AppText variant="caption" color={colors.textSecondary}>
+          {label}
+        </AppText>
+      )}
       {scroll ? (
         <ScrollView
           horizontal

@@ -52,15 +52,19 @@ export function StarIcon({ color, filled = false }: IconProps & { filled?: boole
   );
 }
 
-/** Four tiles, the usual mark for a dashboard or overview. */
+/** The familiar "dashboard" mark: four panels, two tall and two short. */
 export function DashboardIcon({ color }: IconProps) {
-  const tile = [styles.dashTile, { borderColor: color }];
+  const fill = { backgroundColor: color };
   return (
     <View style={styles.dashBox}>
-      <View style={tile} />
-      <View style={tile} />
-      <View style={tile} />
-      <View style={tile} />
+      <View style={styles.dashColumn}>
+        <View style={[styles.dashPanel, styles.dashTall, fill]} />
+        <View style={[styles.dashPanel, styles.dashShort, fill]} />
+      </View>
+      <View style={styles.dashColumn}>
+        <View style={[styles.dashPanel, styles.dashShort, fill]} />
+        <View style={[styles.dashPanel, styles.dashTall, fill]} />
+      </View>
     </View>
   );
 }
@@ -75,15 +79,20 @@ const styles = StyleSheet.create({
     width: 22,
     height: 22,
     flexDirection: 'row',
-    flexWrap: 'wrap',
-    justifyContent: 'space-between',
-    alignContent: 'space-between',
+    gap: 2,
   },
-  dashTile: {
-    width: 9,
-    height: 9,
-    borderWidth: 2,
+  dashColumn: {
+    flex: 1,
+    gap: 2,
+  },
+  dashPanel: {
     borderRadius: 2,
+  },
+  dashTall: {
+    height: 12,
+  },
+  dashShort: {
+    height: 8,
   },
   bellBox: {
     width: 22,

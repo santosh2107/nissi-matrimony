@@ -167,6 +167,7 @@ function ConversationRow({
       <Avatar
         uri={photo ? mediaUrl(photo) : undefined}
         initials={initials(name)}
+        gender={conversation.profile?.gender ?? null}
       />
       <View style={styles.rowText}>
         <View style={styles.rowTop}>
