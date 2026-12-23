@@ -65,7 +65,7 @@ export function ProfileScreen({ navigation }: Props) {
         <Card style={styles.summary}>
           <View style={styles.header}>
             <Avatar
-              size={64}
+              size={72}
               uri={primary ? mediaUrl(primary.thumbnail_url) : undefined}
               initials={initialsOf(profile.full_name)}
             />
@@ -256,7 +256,7 @@ function AccountActions() {
       />
       <AppButton
         label="Delete account"
-        variant="outline"
+        variant="danger"
         disabled={isSubmitting}
         onPress={confirmDeletion}
       />

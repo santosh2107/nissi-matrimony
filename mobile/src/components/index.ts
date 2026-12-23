@@ -9,6 +9,7 @@ export {
   SendIcon,
   StarIcon,
 } from './icons';
+export { ChatIcon, HeartIcon, HomeIcon, PersonIcon, SearchIcon } from './tabIcons';
 export { Checkbox } from './Checkbox';
 export { ChoiceChips } from './ChoiceChips';
 export { MultiChoiceChips } from './MultiChoiceChips';

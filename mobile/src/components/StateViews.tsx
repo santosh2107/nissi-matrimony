@@ -1,8 +1,9 @@
 import React from 'react';
 import { ActivityIndicator, StyleSheet, View } from 'react-native';
-import { colors, spacing } from '../theme';
+import { colors, radius, spacing } from '../theme';
 import { AppButton } from './AppButton';
 import { AppText } from './AppText';
+import { HeartIcon } from './tabIcons';
 
 interface LoadingStateProps {
   message?: string;
@@ -35,6 +36,11 @@ export function ErrorState({
 }: ErrorStateProps) {
   return (
     <View style={styles.container} accessibilityLiveRegion="polite">
+      <View style={[styles.badge, styles.errorBadge]}>
+        <AppText variant="displayMd" color={colors.error}>
+          !
+        </AppText>
+      </View>
       <AppText
         variant="subheading"
         color={colors.error}
@@ -66,6 +72,10 @@ export function EmptyState({
 }: EmptyStateProps) {
   return (
     <View style={styles.container}>
+      {/* A soft brand heart, so an empty list feels calm rather than broken. */}
+      <View style={styles.badge}>
+        <HeartIcon color={colors.primary} />
+      </View>
       <AppText variant="subheading" style={styles.centered}>
         {title}
       </AppText>
@@ -90,5 +100,17 @@ const styles = StyleSheet.create({
   },
   centered: {
     textAlign: 'center',
+  },
+  badge: {
+    width: 72,
+    height: 72,
+    borderRadius: radius.pill,
+    alignItems: 'center',
+    justifyContent: 'center',
+    backgroundColor: colors.primaryLight,
+    transform: [{ scale: 1.1 }],
+  },
+  errorBadge: {
+    backgroundColor: colors.disabledBackground,
   },
 });

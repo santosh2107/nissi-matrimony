@@ -15,7 +15,10 @@ interface ProfileCardItemProps {
   highlight?: string;
 }
 
-/** One search result: photo, name, age and the main facts. */
+/**
+ * One profile in a list: a large photo with the name over it, as dating and
+ * matrimony apps show people, then work, place and why it was suggested.
+ */
 export function ProfileCardItem({
   card,
   details,
@@ -26,6 +29,7 @@ export function ProfileCardItem({
   const place = [card.city, card.state].filter(Boolean).join(', ');
   const name = card.full_name ?? card.profile_id;
   const work = [card.occupation, card.education].filter(Boolean).join(' · ');
+  const hasScore = score !== undefined && score !== null;
   return (
     <Pressable
       onPress={onPress}
@@ -35,41 +39,65 @@ export function ProfileCardItem({
       }. Open profile`}
       style={({ pressed }) => [styles.card, pressed && styles.pressed]}
     >
-      {card.photo_url ? (
-        <Image
-          source={{ uri: mediaUrl(card.photo_url) }}
-          style={styles.photo}
-        />
-      ) : (
-        <View style={[styles.photo, styles.noPhoto]}>
-          <AppText variant="heading" color={colors.textInverse}>
-            {name.charAt(0).toUpperCase()}
-          </AppText>
-        </View>
-      )}
-      <View style={styles.text}>
-        <View style={styles.badges}>
-          {score !== undefined && score !== null && (
-            <Badge label={`${score}% match`} strong />
+      <View style={styles.photoWrap}>
+        {card.photo_url ? (
+          <Image
+            source={{ uri: mediaUrl(card.photo_url) }}
+            style={styles.photo}
+            resizeMode="cover"
+          />
+        ) : (
+          <View style={[styles.photo, styles.noPhoto]}>
+            <View style={styles.initialsRing}>
+              <AppText variant="displayLg" color={colors.textInverse}>
+                {name.charAt(0).toUpperCase()}
+              </AppText>
+            </View>
+          </View>
+        )}
+
+        <View style={styles.topRow}>
+          <View style={styles.tags}>
+            {card.id_verified && <Tag label="ID verified" tone="verified" />}
+            {card.is_new && <Tag label="New" />}
+            {card.active_recently && <Tag label="Active recently" />}
+          </View>
+          {hasScore && (
+            <View style={styles.score}>
+              <AppText variant="caption" color={colors.textInverse}>
+                {`${score}% match`}
+              </AppText>
+            </View>
           )}
-          {card.id_verified && <Badge label="ID verified" />}
-          {card.is_new && <Badge label="New" />}
-          {card.active_recently && <Badge label="Active recently" />}
         </View>
-        <AppText variant="subheading" numberOfLines={1}>
-          {name}
-          {card.age ? `, ${card.age}` : ''}
-        </AppText>
-        {!!details && (
+
+        <View style={styles.nameBand}>
           <AppText
-            variant="caption"
-            color={colors.textSecondary}
+            variant="heading"
+            color={colors.textInverse}
             numberOfLines={1}
           >
-            {details}
+            {name}
+            {card.age ? `, ${card.age}` : ''}
+          </AppText>
+          {!!details && (
+            <AppText
+              variant="caption"
+              color={colors.textInverse}
+              numberOfLines={1}
+            >
+              {details}
+            </AppText>
+          )}
+        </View>
+      </View>
+
+      <View style={styles.body}>
+        {!!work && (
+          <AppText variant="bodyStrong" numberOfLines={1}>
+            {work}
           </AppText>
         )}
-        {!!work && <AppText numberOfLines={1}>{work}</AppText>}
         {!!place && (
           <AppText
             variant="caption"
@@ -80,9 +108,11 @@ export function ProfileCardItem({
           </AppText>
         )}
         {!!highlight && (
-          <AppText variant="caption" color={colors.primary} numberOfLines={2}>
-            {highlight}
-          </AppText>
+          <View style={styles.highlight}>
+            <AppText variant="caption" color={colors.primaryDark} numberOfLines={2}>
+              {highlight}
+            </AppText>
+          </View>
         )}
         <AppText variant="caption" color={colors.textDisabled}>
           {card.profile_id}
@@ -92,12 +122,12 @@ export function ProfileCardItem({
   );
 }
 
-function Badge({ label, strong }: { label: string; strong?: boolean }) {
+function Tag({ label, tone }: { label: string; tone?: 'verified' }) {
   return (
-    <View style={[styles.badge, strong && styles.strongBadge]}>
+    <View style={[styles.tag, tone === 'verified' && styles.tagVerified]}>
       <AppText
         variant="caption"
-        color={strong ? colors.textInverse : colors.primaryDark}
+        color={tone === 'verified' ? colors.textInverse : colors.primaryDark}
       >
         {label}
       </AppText>
@@ -105,47 +135,98 @@ function Badge({ label, strong }: { label: string; strong?: boolean }) {
   );
 }
 
-const PHOTO_SIZE = 96;
+const PHOTO_HEIGHT = 300;
 
 const styles = StyleSheet.create({
   card: {
-    flexDirection: 'row',
-    gap: spacing.md,
-    padding: spacing.md,
     backgroundColor: colors.surface,
     borderRadius: radius.lg,
-    borderWidth: 1,
-    borderColor: colors.border,
+    overflow: 'hidden',
+    // A soft lift so each card reads as its own thing.
+    elevation: 3,
+    shadowColor: colors.textPrimary,
+    shadowOpacity: 0.08,
+    shadowRadius: 10,
+    shadowOffset: { width: 0, height: 4 },
   },
   pressed: {
-    opacity: 0.85,
+    opacity: 0.9,
+    transform: [{ scale: 0.99 }],
+  },
+  photoWrap: {
+    height: PHOTO_HEIGHT,
+    backgroundColor: colors.border,
   },
   photo: {
-    width: PHOTO_SIZE,
-    height: PHOTO_SIZE,
-    borderRadius: radius.md,
-    backgroundColor: colors.border,
+    width: '100%',
+    height: '100%',
   },
   noPhoto: {
     alignItems: 'center',
     justifyContent: 'center',
     backgroundColor: colors.primary,
   },
-  text: {
-    flex: 1,
-    gap: spacing.xs,
+  initialsRing: {
+    width: 112,
+    height: 112,
+    borderRadius: radius.pill,
+    borderWidth: 2,
+    borderColor: colors.textInverse,
+    alignItems: 'center',
+    justifyContent: 'center',
   },
-  badges: {
+  topRow: {
+    position: 'absolute',
+    top: spacing.sm,
+    left: spacing.sm,
+    right: spacing.sm,
+    flexDirection: 'row',
+    alignItems: 'flex-start',
+    gap: spacing.sm,
+  },
+  tags: {
+    flex: 1,
     flexDirection: 'row',
     flexWrap: 'wrap',
     gap: spacing.xs,
   },
-  badge: {
+  tag: {
     paddingHorizontal: spacing.sm,
+    paddingVertical: 2,
     borderRadius: radius.pill,
-    backgroundColor: colors.secondaryLight,
+    backgroundColor: colors.surface,
   },
-  strongBadge: {
+  tagVerified: {
+    backgroundColor: colors.success,
+  },
+  score: {
+    paddingHorizontal: spacing.sm,
+    paddingVertical: spacing.xs,
+    borderRadius: radius.pill,
     backgroundColor: colors.primary,
+    borderWidth: 2,
+    borderColor: colors.textInverse,
+  },
+  nameBand: {
+    position: 'absolute',
+    left: 0,
+    right: 0,
+    bottom: 0,
+    paddingHorizontal: spacing.md,
+    paddingVertical: spacing.sm,
+    gap: 2,
+    backgroundColor: colors.overlay,
+  },
+  body: {
+    padding: spacing.md,
+    gap: spacing.xs,
+  },
+  highlight: {
+    alignSelf: 'flex-start',
+    marginTop: spacing.xs,
+    paddingHorizontal: spacing.sm,
+    paddingVertical: spacing.xs,
+    borderRadius: radius.md,
+    backgroundColor: colors.primaryLight,
   },
 });

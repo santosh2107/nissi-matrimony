@@ -134,7 +134,8 @@ export function DiscoverHomeScreen({ navigation }: Props) {
         <View style={styles.idInput}>
           <AppTextInput
             label="Search by profile ID"
-            placeholder="e.g. NM100001"
+            hideLabel
+            placeholder="Profile ID, e.g. NM100001"
             autoCapitalize="characters"
             autoCorrect={false}
             value={profileId}
@@ -151,12 +152,21 @@ export function DiscoverHomeScreen({ navigation }: Props) {
         value={mode}
         onChange={setMode}
       />
-      {mode === 'search' && (
-        <>
-          <AppText variant="caption" color={colors.textSecondary}>
-            {describeFilters(filters)}
+      <View style={styles.countRow}>
+        <View style={styles.countText}>
+          <AppText variant="bodyStrong">
+            {results.status === 'ready' && results.page.total > 0
+              ? `${results.page.total} ${results.page.total === 1 ? 'profile' : 'profiles'}`
+              : ''}
           </AppText>
-          <View style={styles.actions}>
+          {mode === 'search' && (
+            <AppText variant="caption" color={colors.textSecondary} numberOfLines={1}>
+              {describeFilters(filters)}
+            </AppText>
+          )}
+        </View>
+        {mode === 'search' && (
+          <>
             <AppButton
               label={filterCount ? `Filters (${filterCount})` : 'Filters'}
               variant="outline"
@@ -169,15 +179,9 @@ export function DiscoverHomeScreen({ navigation }: Props) {
               onPress={() => navigation.navigate('SavedSearches')}
               style={styles.action}
             />
-          </View>
-        </>
-      )}
-      {results.status === 'ready' && results.page.total > 0 && (
-        <AppText variant="caption" color={colors.textSecondary}>
-          {results.page.total}{' '}
-          {results.page.total === 1 ? 'profile' : 'profiles'}
-        </AppText>
-      )}
+          </>
+        )}
+      </View>
     </View>
   );
 
@@ -302,21 +306,26 @@ const styles = StyleSheet.create({
   },
   idRow: {
     flexDirection: 'row',
-    alignItems: 'flex-end',
+    alignItems: 'center',
     gap: spacing.sm,
   },
   idInput: {
     flex: 1,
   },
   goButton: {
-    marginBottom: spacing.xs,
+    minWidth: 64,
   },
-  actions: {
+  countRow: {
     flexDirection: 'row',
+    alignItems: 'center',
     gap: spacing.sm,
   },
-  action: {
+  countText: {
     flex: 1,
+  },
+  action: {
+    minHeight: 40,
+    paddingHorizontal: spacing.md,
   },
   separator: {
     height: spacing.sm,

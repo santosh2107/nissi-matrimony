@@ -259,6 +259,7 @@ export function InterestsScreen({ navigation }: Props) {
       <AppText variant="displayMd">Interests</AppText>
       <ChoiceChips
         label="Show"
+        scroll
         options={VIEWS}
         value={view}
         onChange={setView}
@@ -266,6 +267,7 @@ export function InterestsScreen({ navigation }: Props) {
       {(view === 'received' || view === 'sent') && (
         <ChoiceChips
           label="Status"
+          scroll
           options={STATUSES}
           value={status}
           onChange={setStatus}

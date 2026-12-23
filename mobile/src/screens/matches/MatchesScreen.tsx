@@ -1,8 +1,9 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
-import { FlatList, RefreshControl, StyleSheet, View } from 'react-native';
+import { FlatList, RefreshControl, StatusBar, StyleSheet, View } from 'react-native';
 import { BottomTabNavigationProp } from '@react-navigation/bottom-tabs';
 import { useFocusEffect } from '@react-navigation/native';
 import { NativeStackScreenProps } from '@react-navigation/native-stack';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import {
   AppButton,
   AppText,
@@ -24,7 +25,7 @@ import {
   normalizeApiError,
   notificationService,
 } from '../../services/api';
-import { colors, spacing } from '../../theme';
+import { colors, radius, spacing } from '../../theme';
 import { cardDetails } from '../discover/format';
 import { openDeepLink } from '../home/deepLinks';
 import { HomeNotices } from '../home/HomeNotices';
@@ -51,6 +52,14 @@ function fetchMatches(mode: Mode, page: number): Promise<MatchPage> {
 }
 
 export function MatchesScreen({ navigation }: Props) {
+  const insets = useSafeAreaInsets();
+  // White status-bar icons over the plum band while this screen is open.
+  useFocusEffect(
+    useCallback(() => {
+      StatusBar.setBarStyle('light-content');
+      return () => StatusBar.setBarStyle('dark-content');
+    }, []),
+  );
   const [mode, setMode] = useState<Mode>('recommended');
   const [results, setResults] = useState<Results>({ status: 'loading' });
   const [loadingMore, setLoadingMore] = useState(false);
@@ -155,49 +164,57 @@ export function MatchesScreen({ navigation }: Props) {
 
   const header = (
     <View style={styles.header}>
-      <View style={styles.topBar}>
-        <AppText color={colors.textSecondary} style={styles.welcome}>
-          Welcome to Nissi Matrimony
+      {/* A plum band across the top, under the status bar, holds the greeting. */}
+      <View style={[styles.hero, { paddingTop: insets.top + spacing.md }]}>
+        <View style={styles.topBar}>
+          <AppText variant="bodyStrong" color={colors.textInverse} style={styles.welcome}>
+            Welcome to Nissi Matrimony
+          </AppText>
+          <IconButton
+            label="Dashboard"
+            icon={<DashboardIcon color={colors.textInverse} />}
+            onPress={() => navigation.navigate('Dashboard')}
+          />
+          <IconButton
+            label="Notifications"
+            icon={<BellIcon color={colors.textInverse} />}
+            badge={unread}
+            onPress={() => navigation.navigate('Notifications')}
+          />
+        </View>
+        <AppText variant="displayMd" color={colors.textInverse}>
+          Your matches
         </AppText>
-        <IconButton
-          label="Dashboard"
-          icon={<DashboardIcon color={colors.textPrimary} />}
-          onPress={() => navigation.navigate('Dashboard')}
-        />
-        <IconButton
-          label="Notifications"
-          icon={<BellIcon color={colors.textPrimary} />}
-          badge={unread}
-          onPress={() => navigation.navigate('Notifications')}
-        />
+        <AppText variant="caption" color={colors.primaryLight}>
+          Suggested from your partner preferences. A match score shows how well
+          your preferences line up; it does not predict a successful marriage.
+        </AppText>
       </View>
       <HomeNotices onOpen={link => openDeepLink(navigation, link)} />
-      <AppText variant="displayMd">Your matches</AppText>
-      <AppText variant="caption" color={colors.textSecondary}>
-        Suggested from your partner preferences. A match score shows how well
-        your preferences line up; it does not predict a successful marriage.
-      </AppText>
       <ChoiceChips
         label="Show"
         options={MODES}
         value={mode}
         onChange={setMode}
       />
-      <AppButton
-        label="Must-haves"
-        variant="outline"
-        onPress={() => navigation.navigate('MatchSettings')}
-      />
-      {results.status === 'ready' && results.page.total > 0 && (
-        <AppText variant="caption" color={colors.textSecondary}>
-          {results.page.total} {results.page.total === 1 ? 'match' : 'matches'}
+      <View style={styles.countRow}>
+        <AppText variant="bodyStrong" style={styles.count}>
+          {results.status === 'ready' && results.page.total > 0
+            ? `${results.page.total} ${results.page.total === 1 ? 'match' : 'matches'}`
+            : ''}
         </AppText>
-      )}
+        <AppButton
+          label="Must-haves"
+          variant="outline"
+          style={styles.mustHaves}
+          onPress={() => navigation.navigate('MatchSettings')}
+        />
+      </View>
     </View>
   );
 
   return (
-    <ScreenContainer style={styles.container}>
+    <ScreenContainer style={styles.container} edges={['left', 'right']}>
       <FlatList
         data={results.status === 'ready' ? results.page.items : []}
         keyExtractor={card => card.id}
@@ -238,6 +255,8 @@ export function MatchesScreen({ navigation }: Props) {
           />
         }
       />
+      {/* Plum behind the status bar, so scrolled cards never sit under the clock. */}
+      <View style={[styles.statusStrip, { height: insets.top }]} />
     </ScreenContainer>
   );
 }
@@ -299,6 +318,17 @@ const styles = StyleSheet.create({
     gap: spacing.md,
     marginBottom: spacing.md,
   },
+  hero: {
+    // Bleeds past the list's padding to reach the screen edges.
+    marginHorizontal: -spacing.md,
+    marginTop: -spacing.md,
+    paddingHorizontal: spacing.md,
+    paddingBottom: spacing.lg,
+    gap: spacing.sm,
+    backgroundColor: colors.primary,
+    borderBottomLeftRadius: radius.lg,
+    borderBottomRightRadius: radius.lg,
+  },
   topBar: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -307,7 +337,26 @@ const styles = StyleSheet.create({
   welcome: {
     flex: 1,
   },
+  countRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: spacing.md,
+  },
+  count: {
+    flex: 1,
+  },
+  mustHaves: {
+    minHeight: 40,
+    paddingHorizontal: spacing.md,
+  },
   separator: {
-    height: spacing.sm,
+    height: spacing.md,
+  },
+  statusStrip: {
+    position: 'absolute',
+    top: 0,
+    left: 0,
+    right: 0,
+    backgroundColor: colors.primary,
   },
 });

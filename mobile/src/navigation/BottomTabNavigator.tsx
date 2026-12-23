@@ -1,8 +1,9 @@
 import React from 'react';
-import { StyleSheet } from 'react-native';
+import { StyleSheet, View } from 'react-native';
 import { createBottomTabNavigator } from '@react-navigation/bottom-tabs';
-import { colors, typography } from '../theme';
-import { AppText } from '../components';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { colors, radius, spacing, typography } from '../theme';
+import { ChatIcon, HeartIcon, HomeIcon, PersonIcon, SearchIcon } from '../components';
 import { DiscoverNavigator } from './DiscoverNavigator';
 import { HomeNavigator } from './HomeNavigator';
 import { InterestsNavigator } from './InterestsNavigator';
@@ -13,50 +14,55 @@ import { BottomTabParamList } from './types';
 
 const Tab = createBottomTabNavigator<BottomTabParamList>();
 
-const TAB_GLYPHS: Record<keyof BottomTabParamList, string> = {
-  Home: '⌂',
-  Discover: '◎',
-  Interests: '♥',
-  Chat: '✉',
-  Profile: '●',
+const TAB_ICONS: Record<keyof BottomTabParamList, typeof HomeIcon> = {
+  Home: HomeIcon,
+  Discover: SearchIcon,
+  Interests: HeartIcon,
+  Chat: ChatIcon,
+  Profile: PersonIcon,
 };
 
-const styles = StyleSheet.create({
-  tabIcon: {
-    fontSize: 18,
-  },
-});
-
+/** The tab's icon; the open tab sits on a soft plum pill. */
 function TabIcon({
   routeName,
   color,
+  focused,
 }: {
   routeName: keyof BottomTabParamList;
   color: string;
+  focused: boolean;
 }) {
+  const Icon = TAB_ICONS[routeName];
   return (
-    <AppText color={color} style={styles.tabIcon}>
-      {TAB_GLYPHS[routeName]}
-    </AppText>
+    <View style={[styles.iconPill, focused && styles.iconPillActive]}>
+      <Icon color={color} />
+    </View>
   );
 }
 
 export function BottomTabNavigator() {
   const { unreadTotal } = useChat();
+  // Room for the phone's own navigation buttons under the bar.
+  const insets = useSafeAreaInsets();
   return (
     <Tab.Navigator
       screenOptions={({ route }) => ({
         headerShown: false,
         tabBarActiveTintColor: colors.primary,
         tabBarInactiveTintColor: colors.textSecondary,
-        tabBarStyle: { borderTopColor: colors.border },
-        tabBarLabelStyle: typography.overline,
+        tabBarStyle: [
+          styles.bar,
+          { height: BAR_HEIGHT + insets.bottom, paddingBottom: insets.bottom + spacing.xs },
+        ],
+        tabBarItemStyle: styles.item,
+        tabBarLabelStyle: styles.label,
         // react-navigation's render-prop API requires this inline; TabIcon itself is stable.
         // eslint-disable-next-line react/no-unstable-nested-components
-        tabBarIcon: ({ color }) => (
+        tabBarIcon: ({ color, focused }) => (
           <TabIcon
             routeName={route.name as keyof BottomTabParamList}
             color={color}
+            focused={focused}
           />
         ),
       })}
@@ -73,10 +79,47 @@ export function BottomTabNavigator() {
               ? '99+'
               : unreadTotal
             : undefined,
-          tabBarBadgeStyle: { backgroundColor: colors.primary },
+          tabBarBadgeStyle: styles.badge,
         }}
       />
       <Tab.Screen name="Profile" component={ProfileNavigator} />
     </Tab.Navigator>
   );
 }
+
+const BAR_HEIGHT = 68;
+
+const styles = StyleSheet.create({
+  bar: {
+    paddingTop: spacing.sm,
+    borderTopWidth: 0,
+    backgroundColor: colors.surface,
+    // A soft lift above the screen instead of a hard line.
+    elevation: 12,
+    shadowColor: colors.textPrimary,
+    shadowOpacity: 0.08,
+    shadowRadius: 12,
+    shadowOffset: { width: 0, height: -2 },
+  },
+  item: {
+    paddingVertical: spacing.xs,
+  },
+  label: {
+    ...typography.caption,
+    fontWeight: '600',
+    marginTop: spacing.xs,
+  },
+  iconPill: {
+    width: 56,
+    height: 32,
+    borderRadius: radius.pill,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  iconPillActive: {
+    backgroundColor: colors.primaryLight,
+  },
+  badge: {
+    backgroundColor: colors.primary,
+  },
+});
