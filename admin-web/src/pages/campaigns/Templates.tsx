@@ -35,10 +35,13 @@ export function Templates() {
       </p>
       {state.status === 'loading' && <p className="profiles__muted">Loading…</p>}
       {state.status === 'error' && <LoadError message={state.message} onRetry={load} />}
-      {state.status === 'ready' &&
-        state.templates.map(template => (
-          <TemplateCard key={`${template.kind}-${template.updated_at}`} template={template} onSaved={load} />
-        ))}
+      {state.status === 'ready' && (
+        <div className="templates__grid">
+          {state.templates.map(template => (
+            <TemplateCard key={`${template.kind}-${template.updated_at}`} template={template} onSaved={load} />
+          ))}
+        </div>
+      )}
     </div>
   );
 }
